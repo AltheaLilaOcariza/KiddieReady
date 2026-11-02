@@ -1,0 +1,15 @@
+{% extends 'adminPanel/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+    <div class="stat-card stat-users">
+        <span class="stat-label">No. of<br>Users</span>
+        <span class="stat-number">{{ user_count|default:0 }}</span>
+    </div>
+
+    <div class="stat-card stat-apps">
+        <span class="stat-label">No. of<br>Apps</span>
+        <span class="stat-number">{{ app_count|default:0 }}</span>
+    </div>
+{% endblock %}
