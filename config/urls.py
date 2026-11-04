@@ -17,8 +17,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from django.views.generic import TemplateView
+from . import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('adminPanel/', TemplateView.as_view(template_name='adminPanel/dashboard.html')),
+    path('adminPanel/', views.dashboard, name="adminDashboard"),
+    path("adminPanel/users/", views.users, name="adminUsers"),
+    path("adminPanel/applications/", views.applications, name="adminApps"),
 ]

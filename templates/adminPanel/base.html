@@ -24,9 +24,9 @@
     <div class="layout">
         <nav class="sidebar">
             <ul>
-                <li><a href="#"><i class="fa-solid fa-house"></i> Home</a></li>
-                <li><a href="#"><i class="fa-solid fa-user"></i> Users</a></li>
-                <li><a href="#"><i class="fa-solid fa-table-cells-large"></i> Applications</a></li>
+                <li><a href="{% url 'adminDashboard' %}"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li><a href="{% url 'adminUsers' %}"><i class="fa-solid fa-user"></i> Users</a></li>
+                <li><a href="{% url 'adminApps' %}"><i class="fa-solid fa-table-cells-large"></i> Applications</a></li>
             </ul>
         </nav>
 
