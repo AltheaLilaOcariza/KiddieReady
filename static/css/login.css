@@ -1,0 +1,243 @@
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap");
+
+/* ==========================================================
+   KiddieReady – registration page
+   Targets the existing registration.html markup (no classes).
+   Save as: <app>/static/css/register.css
+   ========================================================== */
+
+:root {
+    --kr-bg: #f1f7f8;
+    --kr-card: #ffffff;
+    --kr-pink: #ff6fb5;
+    --kr-pink-border: #ffb3dc;
+    --kr-pink-placeholder: #ffb3dc;
+    --kr-pink-btn: #ff9bd8;
+    --kr-pink-btn-hover: #ff7fc9;
+    --kr-text-soft: #8a8fa3;
+    --kr-error: #e0457b;
+    --kr-shadow: 0 10px 30px rgba(94, 164, 255, 0.15);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --kr-bg: #141b22;
+        --kr-card: #1d2630;
+        --kr-pink: #ff7fc0;
+        --kr-pink-border: #c9719f;
+        --kr-pink-placeholder: #a8628a;
+        --kr-pink-btn: #d9729f;
+        --kr-pink-btn-hover: #e585b0;
+        --kr-text-soft: #a9b1c3;
+        --kr-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    background: var(--kr-bg);
+    font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--kr-pink);
+}
+
+/* ---------- Card ---------- */
+main {
+    width: 100%;
+    max-width: 372px;
+    padding: 24px 32px 34px;
+    background: var(--kr-card);
+    border-radius: 20px;
+    box-shadow: var(--kr-shadow);
+}
+
+/* Logo: put your logo at <app>/static/images/kiddie-ready-logo.png
+   (path is relative to this CSS file: static/css -> static/images) */
+main::before {
+    content: "";
+    display: block;
+    height: 84px;
+    margin-bottom: 8px;
+    background: url("../images/kiddie-ready-logo.png") center / contain no-repeat;
+}
+
+/* ---------- Heading + intro ---------- */
+h1 {
+    margin: 0 0 4px;
+    font-family: "Fredoka", "Nunito", sans-serif;
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--kr-pink);
+}
+
+h1 + p {
+    margin: 0 0 20px;
+    font-size: 14px;
+    text-align: center;
+    color: var(--kr-text-soft);
+}
+
+/* Django messages (the <p> elements between the intro and the form) */
+main > h1 + p ~ p {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    text-align: left;
+    color: var(--kr-error);
+    background: rgba(224, 69, 123, 0.08);
+    border: 1.5px solid var(--kr-error);
+    border-radius: 10px;
+}
+
+/* ---------- Form ---------- */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* The design uses icons + placeholders, so labels are hidden
+   visually but stay available to screen readers. */
+label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+input {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px 0 50px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--kr-pink);
+    background-color: transparent;
+    background-repeat: no-repeat;
+    background-position: 14px center;
+    background-size: 22px 22px;
+    border: 1.5px solid var(--kr-pink-border);
+    border-radius: 10px;
+    outline: none;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+input::placeholder {
+    color: var(--kr-pink-placeholder);
+    opacity: 1;
+}
+
+input:focus {
+    border-color: var(--kr-pink);
+    box-shadow: 0 0 0 3px rgba(255, 111, 181, 0.25);
+}
+
+/* Icons (inline SVG, pink) */
+#username {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff6fb5'%3E%3Ccircle cx='12' cy='8' r='4.2'/%3E%3Cpath d='M4 21c0-4.5 3.6-7 8-7s8 2.5 8 7z'/%3E%3C/svg%3E");
+}
+
+#email {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6fb5' stroke-width='1.8' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='1.5'/%3E%3Cpath d='M3 6l9 7 9-7'/%3E%3C/svg%3E");
+}
+
+#password,
+#confirm_password {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6fb5' stroke-width='1.8'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2' fill='%23ff6fb5'/%3E%3Cpath d='M8 10.5V8a4 4 0 018 0v2.5'/%3E%3C/svg%3E");
+}
+
+/* Browser autofill keeps the pink text instead of turning dark */
+input:-webkit-autofill {
+    -webkit-text-fill-color: var(--kr-pink);
+    -webkit-box-shadow: 0 0 0 40px var(--kr-card) inset;
+}
+
+/* Invalid state only after the user has typed something */
+input:not(:placeholder-shown):invalid {
+    border-color: var(--kr-error);
+}
+
+/* ---------- Button ---------- */
+button {
+    width: 100%;
+    height: 46px;
+    margin-top: 10px;
+    font: inherit;
+    font-size: 17px;
+    color: #fff;
+    background: var(--kr-pink-btn);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+
+button::after {
+    content: " \2192"; /* arrow, matches the "Register →" mockup */
+}
+
+button:hover {
+    background: var(--kr-pink-btn-hover);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--kr-pink);
+    outline-offset: 2px;
+}
+
+/* ---------- "Already have an account?" ---------- */
+main > form ~ p:last-of-type {
+    margin: 12px 0 0;
+    padding: 0;
+    font-size: 15px;
+    text-align: center;
+    color: var(--kr-pink);
+    background: none;
+    border: 0;
+}
+
+main > form ~ p a {
+    font-weight: 700;
+    color: var(--kr-pink);
+    text-decoration: none;
+}
+
+main > form ~ p a:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 420px) {
+    main {
+        padding: 20px 20px 28px;
+        border-radius: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}

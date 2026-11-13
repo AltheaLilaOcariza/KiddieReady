@@ -1,0 +1,280 @@
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap");
+
+/* ==========================================================
+   KiddieReady – registration page, styled like the login screenshot
+   (split layout: illustration + headline on the left, form on the right)
+   Works with the existing registration.html – no HTML changes needed.
+   Save as: <app>/static/css/register.css
+   Needs:   static/images/login-hero.png
+            static/images/kiddie-ready-logo.png
+   ========================================================== */
+
+:root {
+    --bg: #f1f7f8;
+    --panel: #ffffff;
+    --blue: #5ea4ff;
+    --blue-soft: #8fc0ff;
+    --blue-ink: #2f7fe0;
+    --pink: #ff6fb5;
+    --error: #e0457b;
+    --split: 56%;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* ---------- Page: two columns, left panel is drawn by the background ---------- */
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: var(--split) 1fr;
+    grid-template-rows: 1fr auto auto 1fr;
+    font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--blue);
+    background: linear-gradient(to right, var(--bg) var(--split), var(--panel) var(--split));
+}
+
+/* ---------- Left panel: illustration + headline (body::before) ---------- */
+body::before {
+    content: "Build your child\2019s reading and learning skills \2013 one page at a time!";
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    width: 100%;
+    max-width: calc(440px + 104px);
+    padding: calc(min(440px, 56vw - 104px) * 0.676 + 18px) 48px 18px 56px;
+    background: url("../images/login-hero.png") 50px 0 / min(440px, 56vw - 104px) auto no-repeat;
+    font-family: "Fredoka", "Nunito", sans-serif;
+    font-weight: 600;
+    font-size: clamp(26px, 2.6vw, 34px);
+    line-height: 1.25;
+    color: var(--blue);
+}
+
+/* ---------- Left panel: description (body::after) ---------- */
+body::after {
+    content: "Kiddie Ready helps children develop literacy, confidence, and a love for learning through fun and interactive stories.";
+    grid-column: 1;
+    grid-row: 3;
+    max-width: calc(400px + 104px);
+    padding: 0 48px 0 56px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--blue-soft);
+}
+
+/* ---------- Right panel ---------- */
+main {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+    max-width: 412px;
+    padding: 40px 32px;
+}
+
+/* Logo */
+main::before {
+    content: "";
+    display: block;
+    width: 220px;
+    max-width: 70%;
+    aspect-ratio: 222 / 108;
+    margin: 0 auto 20px;
+    background: url("../images/kiddie-ready-logo.png") center / contain no-repeat;
+}
+
+h1 {
+    margin: 0 0 4px;
+    font-family: "Fredoka", "Nunito", sans-serif;
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--blue-ink);
+}
+
+h1 + p {
+    margin: 0 0 20px;
+    font-size: 15px;
+    text-align: center;
+    color: var(--blue-soft);
+}
+
+/* Django messages */
+main > h1 + p ~ p {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: var(--error);
+    background: rgba(224, 69, 123, 0.08);
+    border: 1.5px solid var(--error);
+    border-radius: 10px;
+}
+
+/* ---------- Form ---------- */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Labels hidden visually (icons + placeholders carry the meaning), kept for screen readers */
+label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+input {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px 0 58px;
+    font: inherit;
+    font-size: 18px;
+    color: var(--blue-ink);
+    background-color: transparent;
+    background-repeat: no-repeat;
+    background-position: 16px center;
+    background-size: 26px 26px;
+    border: 1.5px solid var(--blue);
+    border-radius: 10px;
+    outline: none;
+    transition: box-shadow 0.15s ease;
+}
+
+input::placeholder {
+    color: var(--blue-soft);
+    opacity: 1;
+}
+
+input:focus {
+    box-shadow: 0 0 0 3px rgba(94, 164, 255, 0.3);
+}
+
+#username {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235ea4ff'%3E%3Ccircle cx='12' cy='8' r='4.2'/%3E%3Cpath d='M4 21c0-4.5 3.6-7 8-7s8 2.5 8 7z'/%3E%3C/svg%3E");
+}
+
+#email {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235ea4ff' stroke-width='1.7' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='1.5'/%3E%3Cpath d='M3 6l9 7 9-7'/%3E%3C/svg%3E");
+}
+
+#password,
+#confirm_password {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235ea4ff' stroke-width='1.8'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2' fill='%235ea4ff'/%3E%3Cpath d='M8 10.5V8a4 4 0 018 0v2.5'/%3E%3C/svg%3E");
+}
+
+input:-webkit-autofill {
+    -webkit-text-fill-color: var(--blue-ink);
+    -webkit-box-shadow: 0 0 0 40px var(--panel) inset;
+}
+
+input:not(:placeholder-shown):invalid {
+    border-color: var(--error);
+}
+
+/* ---------- Button ---------- */
+button {
+    width: 100%;
+    height: 56px;
+    margin-top: 14px;
+    font: inherit;
+    font-size: 19px;
+    color: #fff;
+    background: var(--blue);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+button::after {
+    content: " \2192";
+}
+
+button:hover {
+    filter: brightness(1.06);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+}
+
+/* ---------- "Already have an account?" ---------- */
+main > form ~ p:last-of-type {
+    margin: 18px 0 0;
+    padding: 0;
+    font-size: 16px;
+    text-align: center;
+    color: var(--blue-soft);
+    background: none;
+    border: 0;
+}
+
+main > form ~ p a {
+    font-weight: 700;
+    color: var(--pink);
+    text-decoration: none;
+}
+
+main > form ~ p a:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Tablet / mobile: form first, illustration below ---------- */
+@media (max-width: 820px) {
+    body {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+        background: var(--panel);
+    }
+
+    main {
+        grid-column: 1;
+        grid-row: 1;
+        padding: 32px 20px 24px;
+    }
+
+    body::before,
+    body::after {
+        grid-column: 1;
+        background-color: var(--bg);
+        max-width: none;
+    }
+
+    body::before {
+        grid-row: 2;
+        padding: calc(min(340px, 100vw - 48px) * 0.676 + 56px) 24px 16px;
+        background-position: 24px 32px;
+        background-size: min(340px, 100vw - 48px) auto;
+    }
+
+    body::after {
+        grid-row: 3;
+        padding: 0 24px 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
