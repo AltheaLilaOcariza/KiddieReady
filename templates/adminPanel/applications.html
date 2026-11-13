@@ -1,0 +1,28 @@
+{% extends "adminPanel/base.html" %}
+{% load static %}
+
+{% block title %}Users{% endblock %}
+
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/users.css' %}">
+
+<div class="users-page">
+  <h2 class="page-title">Applications</h2>
+
+  <section class="users-card">
+    <table class="users-table">
+        <thead>
+      <tr>
+        <th>Name</th>
+        <th>No. of Profiles</th>
+        <th>Date Joined</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+    </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

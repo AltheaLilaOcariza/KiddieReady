@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin{% endblock %} | Kiddie Ready</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <img src="{% static 'img/kiddieReady-icon.png' %}" alt="Kiddie Ready logo">
+            <h1>{% block heading %}Admin Dashboard{% endblock %}</h1>
+        </div>
+        <a href="#" class="logout-btn">LOG OUT</a>
+    </header>
+
+    <div class="layout">
+        <nav class="sidebar">
+            <ul>
+                <li><a href="{% url 'adminDashboard' %}"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li><a href="{% url 'adminUsers' %}"><i class="fa-solid fa-user"></i> Users</a></li>
+                <li><a href="{% url 'adminApps' %}"><i class="fa-solid fa-table-cells-large"></i> Applications</a></li>
+            </ul>
+        </nav>
+
+        <main class="content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

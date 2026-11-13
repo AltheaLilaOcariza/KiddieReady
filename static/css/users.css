@@ -1,0 +1,60 @@
+/* Users page styles.
+   Page-wide styles (body, top bar, sidebar) live in admin.css. */
+
+.users-page {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.users-page .page-title {
+  font-family: 'Comic Neue', cursive;
+  font-weight: 700;
+  font-size: 2.2rem;
+  color: var(--blue-dark);
+  text-align: center;
+  margin: 0 0 1rem;
+}
+
+.users-card {
+  background: var(--blue-header);
+  border-radius: 20px;
+  overflow: hidden;
+  width: 100%;
+  max-width: 470px;
+  padding-bottom: 2.5rem;
+}
+
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.users-table thead th {
+  background: var(--card-users);
+  color: #000;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-align: center;
+  padding: 0.85rem 0.5rem;
+}
+
+.users-table tbody td {
+  color: #1c1c1c;
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 1.05rem 0.5rem;
+  border-bottom: 1px solid var(--blue-button);
+}
+
+.users-table tbody td:first-child {
+  text-align: left;
+  padding-left: 3rem;
+}
+
+@media (max-width: 640px) {
+  .users-table tbody td:first-child {
+    padding-left: 1rem;
+  }
+}

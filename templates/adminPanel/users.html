@@ -1,0 +1,32 @@
+{% extends "adminPanel/base.html" %}
+{% load static %}
+
+{% block title %}Users{% endblock %}
+
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/users.css' %}">
+
+<div class="users-page">
+  <h2 class="page-title">Users</h2>
+
+  <section class="users-card">
+    <table class="users-table">
+        <thead>
+      <tr>
+        <th>Name</th>
+        <th>No. of Profiles</th>
+        <th>Date Joined</th>
+      </tr>
+    </thead>
+    <tbody>
+      {# Placeholder rows: replace with a loop over the users once the database is ready #}
+      <tr><td>Ic Catagcatag</td><td>0</td><td>mm/dd/yyyy</td></tr>
+      <tr><td>Kristine Junsay</td><td>1</td><td>mm/dd/yyyy</td></tr>
+      <tr><td>Erryka Garcia</td><td>2</td><td>mm/dd/yyyy</td></tr>
+      <tr><td>Althea Ocariza</td><td>1</td><td>mm/dd/yyyy</td></tr>
+    </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}
