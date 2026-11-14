@@ -1,0 +1,399 @@
+@import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap');
+
+/* ==========================================================
+   KiddieReady – "Who's Learning Today?" (child profile select)
+   Layout: white header / ombre main panel / white footer
+   ========================================================== */
+
+:root {
+    --kr-bg: #f1f7f8;
+    --green: #7dcc4c;
+    --green-dark: #65b936;
+    --card: #ffffff;
+    --card-hover: #c2e3b6;
+    --avatar: #64bd00;
+    --avatar-bg: #f4ffdf;
+    --muted: #52783c;
+    --danger: #a33b32;
+    --ombre-green: #a6ff75;
+    --ombre-blue: #83c3ff;
+    --banner: #81d155;
+    --text-green: #2f6b1a;   /* darker green for text on the ombre */
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(160deg, var(--kr-bg), var(--ombre-green));
+    background-attachment: fixed;
+}
+
+/* ---------- Header (white) ---------- */
+.profile-header {
+    min-height: 100px;
+    padding: 10px 12px 10px 35px;
+    background-color: var(--banner);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.site-logo {
+    width: 145px;
+    max-width: 40vw;
+    height: auto;
+    object-fit: contain;
+}
+
+.logout-button {
+    border: none;
+    border-radius: 14px;
+    padding: 9px 22px;
+    background-color: #ffffff;
+    color: #3f8a1f;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.logout-button:hover {
+    background-color: var(--text-green);
+    color: #ffffff;
+}
+
+.save-button:hover {
+    background-color: var(--green-dark);
+}
+
+/* ---------- Main (transparent, so the body ombre shows through) ---------- */
+.profile-main {
+    flex: 1;
+    padding: 20px 35px 60px;
+    background: transparent;
+}
+
+.profile-section {
+    width: 100%;
+    max-width: 1150px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.profile-section h1 {
+    margin: 0;
+    color: var(--text-green);
+    text-shadow: none;
+    font-family: 'Comic Neue', cursive;
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.subtitle {
+    margin: 12px 0 50px;
+    color: var(--text-green);
+    font-size: 16px;
+    font-weight: 500;
+}
+
+/* ---------- Profile cards (centered) ---------- */
+.profile-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;        /* centers the Add profile card and any child cards */
+    align-items: flex-start;
+    gap: 40px;
+    max-width: 950px;
+    margin: 0 auto;
+}
+
+.child-card,
+.add-profile-card {
+    position: relative;
+    display: block;
+    flex: 0 0 200px;                /* fixed card width */
+    min-height: 108px;
+    margin-top: 70px;               /* room for the avatar that sticks out above */
+    border-radius: 15px;
+    background-color: var(--card);
+    color: inherit;
+    text-decoration: none;          /* in case the card is a link */
+    transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.child-card {
+    padding: 42px 12px 15px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.child-card:hover,
+.add-profile-card:not([open]):hover {
+    background-color: var(--card-hover);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(100, 189, 0, 0.18);
+}
+
+.child-card:focus-visible,
+.add-profile-card summary:focus-visible,
+.logout-button:focus-visible,
+.parent-dashboard-button:focus-visible,
+.save-button:focus-visible {
+    outline: 3px solid var(--avatar);
+    outline-offset: 3px;
+}
+
+.avatar {
+    position: absolute;
+    top: -74px;
+    left: 50%;
+    width: 110px;
+    height: 110px;
+    transform: translateX(-50%);
+    border: 6px solid var(--avatar);
+    border-radius: 50%;
+    background-color: var(--avatar-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    overflow: hidden;
+}
+
+.avatar-head {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 3px;
+    border-radius: 50%;
+    background-color: var(--avatar);
+}
+
+.avatar-body {
+    width: 58px;
+    height: 43px;
+    border-radius: 45% 45% 0 0;
+    background-color: var(--avatar);
+}
+
+.child-information h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    color: #111111;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.child-information p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.delete-button {
+    margin-top: 8px;
+    padding: 2px 6px;
+    border: none;
+    background: transparent;
+    color: var(--danger);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.delete-button:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Add profile card ---------- */
+.add-profile-card {
+    padding: 0;
+    text-align: center;
+}
+
+.add-profile-card summary {
+    min-height: 108px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    list-style: none;
+    cursor: pointer;
+}
+
+.add-profile-card summary::-webkit-details-marker {
+    display: none;
+}
+
+.plus-icon {
+    color: #000000;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.add-label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* Opened form: wider so the fields have room, no hover lift */
+.add-profile-card[open] {
+    flex-basis: min(420px, 100%);
+    padding: 15px;
+}
+
+.add-profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+}
+
+.add-profile-form h2 {
+    margin: 0 0 5px;
+    color: #548e31;
+    text-align: center;
+}
+
+.add-profile-form label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.add-profile-form input,
+.add-profile-form select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #b5d8a7;
+    border-radius: 8px;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.add-profile-form input:focus,
+.add-profile-form select:focus {
+    outline: none;
+    border-color: var(--avatar);
+    box-shadow: 0 0 0 3px rgba(100, 189, 0, 0.2);
+}
+
+.save-button {
+    margin-top: 8px;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    background-color: var(--green);
+    color: #ffffff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+/* ---------- Messages ---------- */
+.messages {
+    margin-bottom: 20px;
+}
+
+.message {
+    margin: 0 0 6px;
+    color: var(--text-green);
+    font-size: 14px;
+}
+
+.empty-message {
+    flex: 0 0 100%;                 /* message takes the full row, the card sits below it */
+    margin: 0;
+    color: var(--text-green);
+    text-align: center;
+}
+
+/* ---------- Footer (white) with Parent Dashboard button ---------- */
+.profile-footer {
+    padding: 22px 20px;
+    background-color: #ffffff;
+    text-align: center;
+}
+
+.parent-dashboard-button {
+    display: inline-block;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 14px;
+    background-color: #97e072;
+    color: #3d4a35;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.parent-dashboard-button:hover {
+    background-color: #85d45d;
+}
+
+.parent-dashboard-button:active {
+    transform: scale(0.98);
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 600px) {
+    .profile-header {
+        padding: 10px 15px;
+    }
+
+    .site-logo {
+        width: 115px;
+    }
+
+    .profile-section h1 {
+        font-size: 32px;
+    }
+
+    .subtitle {
+        margin-bottom: 36px;
+    }
+
+    .profile-main {
+        padding: 25px 20px 45px;
+    }
+
+    .profile-grid {
+        gap: 35px 15px;
+    }
+
+    .child-card,
+    .add-profile-card {
+        flex-basis: calc(50% - 8px);
+    }
+
+    .add-profile-card[open] {
+        flex-basis: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
