@@ -17,6 +17,10 @@
     --kr-text-soft: #8a8fa3;
     --kr-error: #e0457b;
     --kr-shadow: 0 10px 30px rgba(94, 164, 255, 0.15);
+    --ombre-pink: #ff99d8;
+    --ombre-blue: #83c3ff;
+    --ombre-green: #a6ff75;
+    --ombre-purple: #dd59ff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -46,7 +50,8 @@ body {
     align-items: center;
     justify-content: center;
     padding: 32px 16px;
-    background: var(--kr-bg);
+    background: linear-gradient(160deg, var(--ombre-pink), var(--kr-bg));
+    background-attachment: fixed;   /* gradient stays put and fills the screen even if the page scrolls */
     font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
     color: var(--kr-pink);
 }
@@ -61,14 +66,14 @@ main {
     box-shadow: var(--kr-shadow);
 }
 
-/* Logo: put your logo at <app>/static/images/kiddie-ready-logo.png
-   (path is relative to this CSS file: static/css -> static/images) */
 main::before {
     content: "";
     display: block;
-    height: 84px;
-    margin-bottom: 8px;
-    background: url("../images/kiddie-ready-logo.png") center / contain no-repeat;
+    width: 60%;
+    max-width: 240px;
+    aspect-ratio: 222 / 108;   /* match your logo's width : height */
+    margin: 0 auto 12px;
+    background: url("../img/kiddie.png") center / contain no-repeat;
 }
 
 /* ---------- Heading + intro ---------- */

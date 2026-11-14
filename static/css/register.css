@@ -18,6 +18,8 @@
     --pink: #ff6fb5;
     --error: #e0457b;
     --split: 56%;
+    --ombre-pink: #ff99d8;
+    --ombre-blue: #83c3ff;
 }
 
 *,
@@ -35,7 +37,15 @@ body {
     grid-template-rows: 1fr auto auto 1fr;
     font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
     color: var(--blue);
-    background: linear-gradient(to right, var(--bg) var(--split), var(--panel) var(--split));
+    background:
+        /* 1. soft fade from the ombre into the white panel */
+        linear-gradient(to right,
+            transparent calc(var(--split) - 14%),
+            var(--panel) var(--split)),
+        /* 2. your ombre, covering only the left side */
+        linear-gradient(160deg, var(--ombre-pink), var(--ombre-blue)) 0 0 / var(--split) 100% no-repeat,
+        /* 3. base color for the right side */
+        var(--panel);
 }
 
 /* ---------- Left panel: illustration + headline (body::before) ---------- */
@@ -47,12 +57,12 @@ body::before {
     width: 100%;
     max-width: calc(440px + 104px);
     padding: calc(min(440px, 56vw - 104px) * 0.676 + 18px) 48px 18px 56px;
-    background: url("../images/login-hero.png") 50px 0 / min(440px, 56vw - 104px) auto no-repeat;
+    background: url("../img/kiddie.png") 50px 0 / min(440px, 56vw - 104px) auto no-repeat;
     font-family: "Fredoka", "Nunito", sans-serif;
     font-weight: 600;
     font-size: clamp(26px, 2.6vw, 34px);
     line-height: 1.25;
-    color: var(--blue);
+    color: #1f4e9c;
 }
 
 /* ---------- Left panel: description (body::after) ---------- */
@@ -64,7 +74,7 @@ body::after {
     padding: 0 48px 0 56px;
     font-size: 15px;
     line-height: 1.55;
-    color: var(--blue-soft);
+    color: #2b5aa8;
 }
 
 /* ---------- Right panel ---------- */
@@ -86,7 +96,7 @@ main::before {
     max-width: 70%;
     aspect-ratio: 222 / 108;
     margin: 0 auto 20px;
-    background: url("../images/kiddie-ready-logo.png") center / contain no-repeat;
+    background: url("../img/kiddie.png") center / contain no-repeat;
 }
 
 h1 {
