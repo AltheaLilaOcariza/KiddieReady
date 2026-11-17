@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     'accounts',
+    'stories',
 ]
 
 MIDDLEWARE = [
@@ -132,3 +133,6 @@ LOGIN_REDIRECT_URL = "/accounts/children/"
 LOGOUT_REDIRECT_URL = "/accounts/login/"
 
 MAX_PROFILES_PER_PARENT = 2
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'

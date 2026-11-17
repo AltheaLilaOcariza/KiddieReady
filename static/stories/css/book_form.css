@@ -1,0 +1,126 @@
+
+.book-form-page {
+    padding: 25px;
+    max-width: 950px;
+    margin: auto;
+}
+
+.form-heading {
+    margin-bottom: 25px;
+}
+
+.back-link {
+    color: #6286aa;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.form-heading h2 {
+    color: #304b68;
+    margin: 15px 0 5px;
+    font-size: 25px;
+}
+
+.form-heading p {
+    color: #8292a5;
+    font-size: 13px;
+}
+
+.book-form {
+    background: #fff;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.05);
+}
+
+.form-section {
+    margin-bottom: 28px;
+}
+
+.form-section h3 {
+    color: #456482;
+    font-size: 17px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #edf0f4;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    color: #456482;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d6e3f0;
+    border-radius: 7px;
+    outline: none;
+    color: #304b68;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.form-control:focus {
+    border-color: #77a8d5;
+    box-shadow: 0 0 0 3px rgba(119,168,213,.15);
+}
+
+.form-group small,
+.form-section small {
+    display: block;
+    color: #8292a5;
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #456482;
+    font-size: 13px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    border-top: 1px solid #edf0f4;
+    padding-top: 20px;
+}
+
+.btn-cancel,
+.btn-save {
+    padding: 11px 22px;
+    border-radius: 7px;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+    border: none;
+}
+
+.btn-cancel {
+    background: #f0f3f7;
+    color: #52677e;
+}
+
+.btn-save {
+    background: #5088b8;
+    color: white;
+}
+
+.form-errors {
+    background: #fce8e8;
+    color: #a33;
+    padding: 12px;
+    border-radius: 7px;
+    margin-bottom: 20px;
+}

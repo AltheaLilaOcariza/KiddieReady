@@ -1,0 +1,178 @@
+
+.applications-page {
+    padding: 25px;
+}
+
+.page-header {
+    margin-bottom: 25px;
+}
+
+.page-title {
+    font-size: 25px;
+    font-weight: 700;
+    color: #304b68;
+    margin-bottom: 6px;
+}
+
+.page-header p,
+.card-header p,
+.book-toolbar p {
+    color: #8292a5;
+    font-size: 13px;
+}
+
+.application-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+}
+
+.card-header,
+.book-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.card-header {
+    padding-bottom: 22px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.card-header h3,
+.book-toolbar h3 {
+    color: #304b68;
+    font-size: 17px;
+    margin-bottom: 6px;
+}
+
+.application-badge {
+    background: #ddf2df;
+    color: #34754c;
+    padding: 7px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.book-toolbar {
+    margin: 25px 0 18px;
+}
+
+.toolbar-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-add,
+.btn-delete {
+    padding: 10px 17px;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn-add {
+    background: #cde4fa;
+    color: #315b83;
+}
+
+.btn-delete {
+    background: #f9dce2;
+    color: #a44e61;
+}
+
+.btn-delete:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.books-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.books-table th {
+    background: #e5f0fc;
+    color: #456482;
+    text-align: left;
+    padding: 14px;
+    font-size: 13px;
+}
+
+.books-table td {
+    padding: 15px 14px;
+    border-bottom: 1px solid #edf0f4;
+    color: #53677e;
+    font-size: 13px;
+}
+
+.book-title {
+    font-weight: 600;
+    color: #304b68 !important;
+}
+
+.status {
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 11px;
+}
+
+.status.published {
+    background: #ddf2df;
+    color: #34754c;
+}
+
+.status.draft {
+    background: #fff1c9;
+    color: #94701e;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 45px !important;
+}
+
+.empty-state h3 {
+    color: #456482;
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: #8292a5;
+}
+
+.action-edit,
+.action-delete {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    text-decoration: none;
+    margin-right: 5px;
+}
+
+.action-edit {
+    background: #dceeff;
+    color: #315b83;
+}
+
+.action-delete {
+    background: #fbe0e5;
+    color: #a44e61;
+}
+
+.action-edit:hover {
+    background: #c8e1f8;
+}
+
+.action-delete:hover {
+    background: #f5cbd5;
+}

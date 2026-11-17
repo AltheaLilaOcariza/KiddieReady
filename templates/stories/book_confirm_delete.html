@@ -1,0 +1,46 @@
+
+{% extends "adminPanel/base.html" %}
+{% load static %}
+
+{% block title %}Delete Book{% endblock %}
+
+{% block content %}
+<link rel="stylesheet"
+      href="{% static 'stories/css/book_form.css' %}">
+
+<div class="book-form-page">
+
+    <div class="book-form">
+        <h2>Delete Book</h2>
+
+        <p>
+            Are you sure you want to delete
+            <strong>{{ story.title }}</strong>?
+        </p>
+
+        <p>
+            This will also delete all pages and sentences
+            belonging to this story. This action cannot
+            be undone.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-actions">
+                <a href="{% url 'adminApps' %}"
+                   class="btn-cancel">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn-save"
+                        style="background: #d66b78;">
+                    Yes, Delete Book
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

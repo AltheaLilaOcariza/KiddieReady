@@ -1,7 +1,9 @@
 # Python
 __pycache__/
 *.py[cod]
-
+stories/covers/
+stories/pages/
+stories/vocabulary/
 # Virtual Environment
 .venv/
 venv/
