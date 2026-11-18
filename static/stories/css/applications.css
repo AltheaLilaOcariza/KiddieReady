@@ -176,3 +176,26 @@
 .action-delete:hover {
     background: #f5cbd5;
 }
+
+
+.pages-btn {
+    display: inline-block;
+    background-color: #dcecfb;
+    color: #245b91;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    text-decoration: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+}
+
+.pages-btn:hover {
+    background-color: #bfdcf5;
+    color: #174875;
+    transform: translateY(-2px);
+}

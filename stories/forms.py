@@ -1,6 +1,48 @@
 
 from django import forms
-from .models import Story
+from .models import Story, StoryPage
+
+
+class StoryPageForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        self.story = kwargs.pop('story', None)
+        super().__init__(*args, **kwargs)
+
+    class Meta:
+        model = StoryPage
+        fields = ['page_number', 'illustration']
+
+        widgets = {
+            'page_number': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '1',
+                'placeholder': 'Enter page number'
+            }),
+            'illustration': forms.ClearableFileInput(attrs={
+                'class': 'form-control'
+            }),
+        }
+
+    def clean_page_number(self):
+        page_number = self.cleaned_data['page_number']
+
+        if self.story:
+            existing_page = StoryPage.objects.filter(
+                story=self.story,
+                page_number=page_number
+            )
+
+            if self.instance.pk:
+                existing_page = existing_page.exclude(pk=self.instance.pk)
+
+            if existing_page.exists():
+                raise forms.ValidationError(
+                    'This page number already exists in this book.'
+                )
+
+        return page_number
+
 
 
 class StoryForm(forms.ModelForm):
