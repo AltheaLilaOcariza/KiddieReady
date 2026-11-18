@@ -1,0 +1,131 @@
+
+.page-form-container {
+    max-width: 750px;
+    margin: 30px auto;
+    padding: 30px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.page-form-header {
+    margin-bottom: 25px;
+}
+
+.page-form-header h2 {
+    font-family: 'Comic Neue', cursive;
+    color: #34495e;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.page-form-header p {
+    color: #888;
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 9px;
+    color: #455b68;
+    font-weight: 800;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dce5e8;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    box-sizing: border-box;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #8bcbb7;
+}
+
+.field-error,
+.form-errors {
+    color: #b94a4a;
+    font-size: 13px;
+}
+
+.current-illustration {
+    margin-bottom: 22px;
+}
+
+.current-illustration img {
+    display: block;
+    max-width: 220px;
+    max-height: 180px;
+    object-fit: contain;
+    margin-top: 10px;
+    border-radius: 12px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.btn-cancel,
+.btn-save {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-cancel {
+    background: #edf1f3;
+    color: #596b75;
+}
+
+.btn-save {
+    background: #a8d8c8;
+    color: #294c43;
+}
+
+.btn-save:hover {
+    background: #8bcbb7;
+}
+
+@media (max-width: 600px) {
+    .page-form-container {
+        margin: 15px;
+        padding: 20px;
+    }
+}
+
+.delete-warning {
+    background: #fff0f0;
+    color: #a94442;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-top: 20px;
+}
+
+.btn-delete {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 10px;
+    background: #f2aaaa;
+    color: #7d2929;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.btn-delete:hover {
+    background: #e99292;
+}

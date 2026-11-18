@@ -1,0 +1,67 @@
+
+{% extends "adminPanel/base.html" %}
+{% load static %}
+
+{% block title %}Story Pages{% endblock %}
+{% block heading %}{{ story.title }} — Story Pages{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'stories/css/story_pages.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="story-pages-container">
+
+    <div class="story-pages-header">
+        <div>
+            <h1>Story Pages</h1>
+            <p>Manage the pages of <strong>{{ story.title }}</strong>.</p>
+        </div>
+
+        <a href="{% url 'add_page' story.id %}" class="btn-add-page">
+            + Add New Page
+        </a>
+    </div>
+
+    <div class="story-pages-list">
+
+        {% for page in pages %}
+        <div class="story-page-card">
+
+            <div class="page-preview">
+                {% if page.illustration %}
+                    <img src="{{ page.illustration.url }}" alt="Page {{ page.page_number }}">
+                {% else %}
+                    <div class="no-illustration">No Illustration</div>
+                {% endif %}
+            </div>
+
+            <div class="page-details">
+                <h3>Page {{ page.page_number }}</h3>
+                <p>{{ page.sentences.count }} sentence(s)</p>
+            </div>
+
+            <div class="page-actions">
+                <a href="{% url 'edit_page' story.id page.id %}">Edit</a>
+                <a href="{% url 'delete_page' story.id page.id %}" class="delete-link">Delete</a>
+            </div>
+
+        </div>
+        {% empty %}
+        <div class="empty-pages">
+            <h3>No pages yet</h3>
+            <p>Start building this story by adding its first page.</p>
+            <a href="{% url 'add_page' story.id %}" class="btn-add-page">
+                Add First Page
+            </a>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <a href="{% url 'adminApps' %}" class="back-link">
+        ← Back to Applications
+    </a>
+
+</div>
+{% endblock %}

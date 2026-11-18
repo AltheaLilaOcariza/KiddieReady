@@ -1,0 +1,140 @@
+
+.story-pages-container {
+    padding: 30px;
+}
+
+.story-pages-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.story-pages-header h1 {
+    font-family: 'Comic Neue', cursive;
+    font-size: 30px;
+    color: #34495e;
+    margin-bottom: 8px;
+}
+
+.story-pages-header p {
+    color: #777;
+}
+
+.btn-add-page {
+    display: inline-block;
+    background: #a8d8c8;
+    color: #294c43;
+    padding: 12px 20px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 800;
+    transition: 0.2s;
+}
+
+.btn-add-page:hover {
+    background: #8bcbb7;
+    transform: translateY(-2px);
+}
+
+.story-pages-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 22px;
+}
+
+.story-page-card {
+    background: #fff;
+    border: 1px solid #e8eeee;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.page-preview {
+    height: 180px;
+    background: #f1f6f5;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.page-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.no-illustration {
+    color: #999;
+    font-size: 14px;
+}
+
+.page-details {
+    padding: 15px 0;
+}
+
+.page-details h3 {
+    color: #34495e;
+    margin-bottom: 5px;
+}
+
+.page-details p {
+    color: #888;
+    font-size: 13px;
+}
+
+.page-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.page-actions a {
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: #dcecfb;
+    color: #365d80;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.page-actions .delete-link {
+    background: #ffe1e1;
+    color: #b94a4a;
+}
+
+.empty-pages {
+    background: #fff;
+    padding: 40px;
+    text-align: center;
+    border-radius: 16px;
+    grid-column: 1 / -1;
+}
+
+.empty-pages p {
+    margin: 12px 0 20px;
+    color: #888;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 25px;
+    color: #648b9c;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .story-pages-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .story-pages-container {
+        padding: 15px;
+    }
+}

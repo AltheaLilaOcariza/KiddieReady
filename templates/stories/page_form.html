@@ -1,0 +1,66 @@
+
+{% extends "adminPanel/base.html" %}
+{% load static %}
+
+{% block title %}
+    {% if page %}Edit Page{% else %}Add Page{% endif %}
+{% endblock %}
+
+{% block heading %}{{ story.title }} — Page Management{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'stories/css/page_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-form-container">
+
+    <div class="page-form-header">
+        <h2>{% if page %}Edit Page {{ page.page_number }}{% else %}Add New Page{% endif %}</h2>
+        <p>Book: <strong>{{ story.title }}</strong></p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="page-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="{{ form.page_number.id_for_label }}">Page Number</label>
+            {{ form.page_number }}
+            {% for error in form.page_number.errors %}
+                <small class="field-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.illustration.id_for_label }}">Page Illustration</label>
+            {{ form.illustration }}
+            {% for error in form.illustration.errors %}
+                <small class="field-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        {% if page and page.illustration %}
+            <div class="current-illustration">
+                <p>Current Illustration:</p>
+                <img src="{{ page.illustration.url }}" alt="Current page illustration">
+            </div>
+        {% endif %}
+
+        <div class="form-actions">
+            <a href="{% url 'story_pages' story.id %}" class="btn-cancel">Cancel</a>
+
+            <button type="submit" class="btn-save">
+                {% if page %}Save Changes{% else %}Add Page{% endif %}
+            </button>
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}
