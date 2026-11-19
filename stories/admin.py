@@ -29,16 +29,32 @@ class StoryAdmin(admin.ModelAdmin):
     )
 
     list_filter = ('difficulty', 'is_published')
-    search_fields = ('title', 'description')
+    search_fields = ('title', 'description', 'learning_objectives')
     list_editable = ('is_published',)
     inlines = [StoryPageInline]
 
+    fields = (
+        'created_by',
+        'title',
+        'description',
+        'learning_objectives',
+        'difficulty',
+        'cover_image',
+        'is_published',
+    )
 
 @admin.register(StoryPage)
 class StoryPageAdmin(admin.ModelAdmin):
-    list_display = ('story', 'page_number')
+    list_display = ('story', 'page_number', 'narration_audio')
     list_filter = ('story',)
     inlines = [StorySentenceInline]
+
+    fields = (
+        'story',
+        'page_number',
+        'illustration',
+        'narration_audio',
+    )
 
 
 @admin.register(StorySentence)

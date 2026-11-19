@@ -45,6 +45,28 @@
             {% endfor %}
         </div>
 
+        <div class="form-group">
+            <label for="{{ form.narration_audio.id_for_label }}">
+                Page Narration Audio (Optional)
+            </label>
+            {{ form.narration_audio }}
+            <small>Upload an audio recording of this page's narration.</small>
+
+            {% for error in form.narration_audio.errors %}
+                <small class="field-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        {% if page and page.narration_audio %}
+            <div class="current-audio">
+                <p>Current Narration:</p>
+                <audio controls>
+                    <source src="{{ page.narration_audio.url }}">
+                    Your browser does not support audio playback.
+                </audio>
+            </div>
+        {% endif %}
+
         {% if page and page.illustration %}
             <div class="current-illustration">
                 <p>Current Illustration:</p>

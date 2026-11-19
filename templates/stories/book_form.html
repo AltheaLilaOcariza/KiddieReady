@@ -54,6 +54,16 @@
             </div>
 
             <div class="form-group">
+                <label for="{{ form.learning_objectives.id_for_label }}">
+                    Learning Objectives
+                </label>
+                {{ form.learning_objectives }}
+                <small>
+                    Describe what children should learn after reading this story.
+                </small>
+            </div>
+
+            <div class="form-group">
                 <label for="{{ form.difficulty.id_for_label }}">
                     Difficulty Level
                 </label>

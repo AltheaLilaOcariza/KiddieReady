@@ -20,4 +20,25 @@ urlpatterns = [
         views.delete_page,
         name='delete_page'
     ),
+    # Story Sentence Management
+    path(
+        '<int:story_id>/pages/<int:page_id>/sentences/',
+        views.story_sentences,
+        name='story_sentences'
+    ),
+    path(
+        '<int:story_id>/pages/<int:page_id>/sentences/add/',
+        views.add_sentence,
+        name='add_sentence'
+    ),
+    path(
+        '<int:story_id>/pages/<int:page_id>/sentences/<int:sentence_id>/edit/',
+        views.edit_sentence,
+        name='edit_sentence'
+    ),
+    path(
+        '<int:story_id>/pages/<int:page_id>/sentences/<int:sentence_id>/delete/',
+        views.delete_sentence,
+        name='delete_sentence'
+    ),
 ]

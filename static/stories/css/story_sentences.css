@@ -1,0 +1,160 @@
+
+.sentences-container {
+    padding: 30px;
+}
+
+.sentences-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.sentences-header h1 {
+    font-family: 'Comic Neue', cursive;
+    font-size: 30px;
+    color: #34495e;
+    margin-bottom: 8px;
+}
+
+.sentences-header p {
+    color: #777;
+}
+
+.btn-add-sentence {
+    display: inline-block;
+    background: #a8d8c8;
+    color: #294c43;
+    padding: 12px 20px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 800;
+    transition: 0.2s;
+}
+
+.btn-add-sentence:hover {
+    background: #8bcbb7;
+    transform: translateY(-2px);
+}
+
+.sentences-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.sentence-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e8eeee;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.sentence-number {
+    min-width: 38px;
+    height: 38px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #dcecfb;
+    color: #365d80;
+    border-radius: 50%;
+    font-weight: 800;
+}
+
+.sentence-details {
+    flex: 1;
+}
+
+.sentence-details > p {
+    color: #34495e;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 14px;
+}
+
+.sentence-vocabulary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: #777;
+    font-size: 13px;
+}
+
+.vocabulary-tag {
+    background: #e5f4ed;
+    color: #39745e;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-weight: 700;
+}
+
+.no-vocabulary {
+    color: #aaa;
+    font-style: italic;
+}
+
+.sentence-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.sentence-actions a {
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: #dcecfb;
+    color: #365d80;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.sentence-actions .delete-link {
+    background: #ffe1e1;
+    color: #b94a4a;
+}
+
+.empty-sentences {
+    background: #fff;
+    padding: 40px;
+    text-align: center;
+    border-radius: 16px;
+}
+
+.empty-sentences p {
+    margin: 12px 0 20px;
+    color: #888;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 25px;
+    color: #648b9c;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+@media (max-width: 700px) {
+    .sentences-container {
+        padding: 15px;
+    }
+
+    .sentences-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sentence-card {
+        flex-wrap: wrap;
+    }
+
+    .sentence-actions {
+        width: 100%;
+    }
+}

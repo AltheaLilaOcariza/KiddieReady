@@ -1,0 +1,82 @@
+
+{% extends "adminPanel/base.html" %}
+{% load static %}
+
+{% block title %}Story Sentences{% endblock %}
+{% block heading %}{{ story.title }} — Page {{ page.page_number }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'stories/css/story_sentences.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="sentences-container">
+
+    <div class="sentences-header">
+        <div>
+            <h1>Page {{ page.page_number }} Sentences</h1>
+            <p>Manage the sentences and vocabulary for this story page.</p>
+        </div>
+
+        <a href="{% url 'add_sentence' story.id page.id %}"
+           class="btn-add-sentence">
+            + Add Sentence
+        </a>
+    </div>
+
+    <div class="sentences-list">
+
+        {% for sentence in sentences %}
+        <div class="sentence-card">
+
+            <div class="sentence-number">
+                {{ sentence.sentence_number }}
+            </div>
+
+            <div class="sentence-details">
+                <p>{{ sentence.content }}</p>
+
+                <div class="sentence-vocabulary">
+                    <strong>Vocabulary:</strong>
+
+                    {% for word in sentence.vocabulary_words.all %}
+                        <span class="vocabulary-tag">{{ word.word }}</span>
+                    {% empty %}
+                        <span class="no-vocabulary">No vocabulary assigned</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="sentence-actions">
+                <a href="{% url 'edit_sentence' story.id page.id sentence.id %}">
+                    Edit
+                </a>
+
+                <a href="{% url 'delete_sentence' story.id page.id sentence.id %}"
+                   class="delete-link">
+                    Delete
+                </a>
+            </div>
+
+        </div>
+
+        {% empty %}
+        <div class="empty-sentences">
+            <h3>No sentences yet</h3>
+            <p>Start building this page by adding its first sentence.</p>
+
+            <a href="{% url 'add_sentence' story.id page.id %}"
+               class="btn-add-sentence">
+                Add First Sentence
+            </a>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <a href="{% url 'story_pages' story.id %}" class="back-link">
+        ← Back to Story Pages
+    </a>
+
+</div>
+{% endblock %}

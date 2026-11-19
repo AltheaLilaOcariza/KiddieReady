@@ -6,8 +6,8 @@ from django.shortcuts import (
 )
 
 from django.contrib.auth.decorators import login_required
-from .forms import StoryForm, StoryPageForm
-from .models import Story, StoryPage
+from .forms import StoryForm, StoryPageForm, StorySentenceForm
+from .models import Story, StoryPage, StorySentence
 
 
 @login_required
@@ -174,5 +174,150 @@ def delete_page(request, story_id, page_id):
         {
             'story': story,
             'page': page,
+        }
+    )
+
+# ==========================================
+# STORY SENTENCE MANAGEMENT
+# ==========================================
+
+@login_required
+def story_sentences(request, story_id, page_id):
+    story = get_object_or_404(Story, id=story_id)
+    page = get_object_or_404(
+        StoryPage,
+        id=page_id,
+        story=story
+    )
+
+    sentences = page.sentences.all()
+
+    return render(
+        request,
+        'stories/story_sentences.html',
+        {
+            'story': story,
+            'page': page,
+            'sentences': sentences,
+        }
+    )
+
+
+@login_required
+def add_sentence(request, story_id, page_id):
+    story = get_object_or_404(Story, id=story_id)
+    page = get_object_or_404(
+        StoryPage,
+        id=page_id,
+        story=story
+    )
+
+    if request.method == 'POST':
+        form = StorySentenceForm(request.POST, page=page)
+
+        if form.is_valid():
+            sentence = form.save(commit=False)
+            sentence.page = page
+            sentence.save()
+            form.save_m2m()
+
+            return redirect(
+                'story_sentences',
+                story_id=story.id,
+                page_id=page.id
+            )
+
+    else:
+        form = StorySentenceForm(page=page)
+
+    return render(
+        request,
+        'stories/sentence_form.html',
+        {
+            'form': form,
+            'story': story,
+            'page': page,
+        }
+    )
+
+
+@login_required
+def edit_sentence(request, story_id, page_id, sentence_id):
+    story = get_object_or_404(Story, id=story_id)
+    page = get_object_or_404(
+        StoryPage,
+        id=page_id,
+        story=story
+    )
+    sentence = get_object_or_404(
+        StorySentence,
+        id=sentence_id,
+        page=page
+    )
+
+    if request.method == 'POST':
+        form = StorySentenceForm(
+            request.POST,
+            instance=sentence,
+            page=page
+        )
+
+        if form.is_valid():
+            form.save()
+
+            return redirect(
+                'story_sentences',
+                story_id=story.id,
+                page_id=page.id
+            )
+
+    else:
+        form = StorySentenceForm(
+            instance=sentence,
+            page=page
+        )
+
+    return render(
+        request,
+        'stories/sentence_form.html',
+        {
+            'form': form,
+            'story': story,
+            'page': page,
+            'sentence': sentence,
+        }
+    )
+
+
+@login_required
+def delete_sentence(request, story_id, page_id, sentence_id):
+    story = get_object_or_404(Story, id=story_id)
+    page = get_object_or_404(
+        StoryPage,
+        id=page_id,
+        story=story
+    )
+    sentence = get_object_or_404(
+        StorySentence,
+        id=sentence_id,
+        page=page
+    )
+
+    if request.method == 'POST':
+        sentence.delete()
+
+        return redirect(
+            'story_sentences',
+            story_id=story.id,
+            page_id=page.id
+        )
+
+    return render(
+        request,
+        'stories/sentence_confirm_delete.html',
+        {
+            'story': story,
+            'page': page,
+            'sentence': sentence,
         }
     )
