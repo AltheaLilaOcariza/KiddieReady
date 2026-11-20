@@ -42,8 +42,17 @@
             </div>
 
             <div class="page-actions">
+                <a href="{% url 'story_sentences' story.id page.id %}"
+                class="sentences-btn">
+                    Manage Sentences
+                </a>
+
                 <a href="{% url 'edit_page' story.id page.id %}">Edit</a>
-                <a href="{% url 'delete_page' story.id page.id %}" class="delete-link">Delete</a>
+
+                <a href="{% url 'delete_page' story.id page.id %}"
+                class="delete-link">
+                    Delete
+                </a>
             </div>
 
         </div>

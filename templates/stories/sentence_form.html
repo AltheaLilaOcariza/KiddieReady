@@ -1,0 +1,84 @@
+
+{% extends "adminPanel/base.html" %}
+{% load static %}
+
+{% block title %}
+    {% if sentence %}Edit Sentence{% else %}Add Sentence{% endif %}
+{% endblock %}
+
+{% block heading %}
+    Page {{ page.page_number }} —
+    {% if sentence %}Edit Sentence{% else %}Add Sentence{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'stories/css/sentence_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="sentence-form-container">
+
+    <div class="form-header">
+        <h1>{% if sentence %}Edit Sentence{% else %}Add New Sentence{% endif %}</h1>
+        <p>Story: <strong>{{ story.title }}</strong> | Page {{ page.page_number }}</p>
+    </div>
+
+    <form method="POST" class="sentence-form">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="{{ form.sentence_number.id_for_label }}">
+                Sentence Number
+            </label>
+            {{ form.sentence_number }}
+            {% for error in form.sentence_number.errors %}
+                <small class="error-message">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.content.id_for_label }}">
+                Sentence Content
+            </label>
+            {{ form.content }}
+            {% for error in form.content.errors %}
+                <small class="error-message">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <div class="form-group vocabulary-group">
+            <label>Assign Vocabulary Words</label>
+            <p class="field-description">
+                Select the vocabulary words that appear in this sentence.
+            </p>
+
+            <div class="vocabulary-options">
+                {{ form.vocabulary_words }}
+            </div>
+
+            {% for error in form.vocabulary_words.errors %}
+                <small class="error-message">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        {% if form.non_field_errors %}
+            {% for error in form.non_field_errors %}
+                <small class="error-message">{{ error }}</small>
+            {% endfor %}
+        {% endif %}
+
+        <div class="form-actions">
+            <a href="{% url 'story_sentences' story.id page.id %}"
+               class="btn-cancel">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn-save">
+                {% if sentence %}Save Changes{% else %}Add Sentence{% endif %}
+            </button>
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}

@@ -19,6 +19,10 @@ class Story(models.Model):
 
     title = models.CharField(max_length=200)
     description = models.TextField()
+    learning_objectives = models.TextField(
+    blank=True,
+    help_text="What children should learn after reading this story."
+    )
     difficulty = models.CharField(
         max_length=20,
         choices=DIFFICULTY_CHOICES,
@@ -57,6 +61,12 @@ class StoryPage(models.Model):
         upload_to='stories/pages/',
         blank=True,
         null=True
+    )
+    narration_audio = models.FileField(
+    upload_to='stories/narrations/',
+    blank=True,
+    null=True,
+    help_text="Optional audio narration for this page."
     )
 
     class Meta:

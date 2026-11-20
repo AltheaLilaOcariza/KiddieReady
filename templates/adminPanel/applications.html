@@ -81,6 +81,10 @@
                         </td>
 
                         <td>
+                            <a href="{% url 'story_pages' story.id %}" class="pages-btn">
+                                Manage Pages
+                            </a>
+
                             <a href="{% url 'edit_book' story.id %}"
                               class="action-edit">
                                 Edit
@@ -89,10 +93,6 @@
                             <a href="{% url 'delete_book' story.id %}"
                               class="action-delete">
                                 Delete
-                            </a>
-
-                            <a href="{% url 'story_pages' story.id %}" class="pages-btn">
-                                Manage Pages
                             </a>
                         </td>
                     </tr>

@@ -1,6 +1,6 @@
 
 from django import forms
-from .models import Story, StoryPage
+from .models import Story, StoryPage, StorySentence
 
 
 class StoryPageForm(forms.ModelForm):
@@ -11,7 +11,7 @@ class StoryPageForm(forms.ModelForm):
 
     class Meta:
         model = StoryPage
-        fields = ['page_number', 'illustration']
+        fields = ['page_number', 'illustration', 'narration_audio', ]
 
         widgets = {
             'page_number': forms.NumberInput(attrs={
@@ -52,6 +52,7 @@ class StoryForm(forms.ModelForm):
         fields = [
             'title',
             'description',
+            'learning_objectives',
             'difficulty',
             'cover_image',
             'is_published',
@@ -69,6 +70,12 @@ class StoryForm(forms.ModelForm):
                 'rows': 4
             }),
 
+            'learning_objectives': forms.Textarea(attrs={
+                'class': 'form-control',
+                'placeholder': 'What should children learn from this story?',
+                'rows': 3
+            }),
+
             'difficulty': forms.Select(attrs={
                 'class': 'form-control'
             }),
@@ -80,4 +87,60 @@ class StoryForm(forms.ModelForm):
             'is_published': forms.CheckboxInput(attrs={
                 'class': 'form-checkbox'
             }),
+
+            'narration_audio': forms.ClearableFileInput(attrs={
+                'class': 'form-control',
+                'accept': 'audio/*'
+            }),
         }
+
+class StorySentenceForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        self.page = kwargs.pop('page', None)
+        super().__init__(*args, **kwargs)
+
+    class Meta:
+        model = StorySentence
+        fields = [
+            'sentence_number',
+            'content',
+            'vocabulary_words',
+        ]
+
+        widgets = {
+            'sentence_number': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '1',
+                'placeholder': 'Enter sentence number'
+            }),
+
+            'content': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'Write the story sentence...'
+            }),
+
+            'vocabulary_words': forms.CheckboxSelectMultiple(),
+        }
+
+    def clean_sentence_number(self):
+        sentence_number = self.cleaned_data['sentence_number']
+
+        if self.page:
+            existing_sentence = StorySentence.objects.filter(
+                page=self.page,
+                sentence_number=sentence_number
+            )
+
+            if self.instance.pk:
+                existing_sentence = existing_sentence.exclude(
+                    pk=self.instance.pk
+                )
+
+            if existing_sentence.exists():
+                raise forms.ValidationError(
+                    'This sentence number already exists on this page.'
+                )
+
+        return sentence_number

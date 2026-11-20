@@ -1,0 +1,215 @@
+
+/* =========================================
+   KIDDIE READY - STORY DETAILS
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', 'Comic Sans MS', sans-serif;
+    background: #FFF5F8;
+    color: #59445A;
+    min-height: 100vh;
+}
+
+/* HEADER */
+
+.detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 7%;
+    background: #FFFFFF;
+    box-shadow: 0 3px 12px rgba(190, 120, 150, 0.12);
+}
+
+.detail-header img {
+    width: 145px;
+    height: auto;
+}
+
+.back-button {
+    text-decoration: none;
+    color: #BD6687;
+    background: #FCE4EC;
+    padding: 10px 20px;
+    border-radius: 22px;
+    font-size: 13px;
+    font-weight: bold;
+    transition: 0.2s ease;
+}
+
+.back-button:hover {
+    background: #FFD4E2;
+    transform: translateY(-2px);
+}
+
+/* MAIN CONTAINER */
+
+.detail-container {
+    width: 90%;
+    max-width: 1000px;
+    margin: 40px auto;
+}
+
+/* STORY CARD */
+
+.story-detail-card {
+    background: #FFFFFF;
+    border-radius: 25px;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(190, 120, 150, 0.13);
+}
+
+/* COVER IMAGE */
+
+.story-cover {
+    width: 100%;
+    height: 350px;
+    background: #FFE4ED;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.story-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.placeholder-cover {
+    font-size: 90px;
+}
+
+/* STORY INFORMATION */
+
+.story-information {
+    padding: 35px 45px;
+}
+
+.difficulty {
+    display: inline-block;
+    background: #FFE1EB;
+    color: #BD6687;
+    border-radius: 15px;
+    padding: 6px 15px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.story-information h1 {
+    color: #BD6687;
+    font-size: 32px;
+    margin-bottom: 25px;
+}
+
+.story-information h2 {
+    color: #A75B7B;
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+.story-information > p {
+    color: #806E7B;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* LEARNING OBJECTIVES */
+
+.learning-objectives {
+    margin-top: 30px;
+    padding: 22px;
+    background: #FFF0F5;
+    border-left: 5px solid #FFABC2;
+    border-radius: 15px;
+}
+
+.learning-objectives p {
+    color: #806E7B;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* ACTION BUTTONS */
+
+.story-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 35px;
+}
+
+.back-link {
+    text-decoration: none;
+    color: #BD6687;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.start-reading-button {
+    background: #FFABC2;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    padding: 13px 25px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    box-shadow: 0 4px 0 #E88BA8;
+    cursor: not-allowed;
+    opacity: 0.75;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+
+    .detail-header {
+        padding: 12px 5%;
+    }
+
+    .detail-header img {
+        width: 115px;
+    }
+
+    .back-button {
+        padding: 9px 13px;
+        font-size: 11px;
+    }
+
+    .detail-container {
+        width: 92%;
+        margin: 22px auto;
+    }
+
+    .story-cover {
+        height: 230px;
+    }
+
+    .story-information {
+        padding: 25px 20px;
+    }
+
+    .story-information h1 {
+        font-size: 25px;
+    }
+
+    .story-actions {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    .start-reading-button {
+        width: 100%;
+    }
+}

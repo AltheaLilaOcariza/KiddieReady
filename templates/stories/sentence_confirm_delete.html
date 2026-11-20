@@ -1,0 +1,46 @@
+
+{% extends "adminPanel/base.html" %}
+{% load static %}
+
+{% block title %}Delete Sentence{% endblock %}
+{% block heading %}Delete Sentence{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'stories/css/sentence_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="sentence-form-container delete-container">
+
+    <div class="form-header">
+        <h1>Delete Sentence?</h1>
+        <p>
+            Are you sure you want to delete Sentence {{ sentence.sentence_number }}
+            from Page {{ page.page_number }}?
+        </p>
+    </div>
+
+    <div class="sentence-preview">
+        "{{ sentence.content }}"
+    </div>
+
+    <p class="delete-warning">
+        This action cannot be undone. The vocabulary assignments for this
+        sentence will also be removed.
+    </p>
+
+    <form method="POST" class="form-actions">
+        {% csrf_token %}
+
+        <a href="{% url 'story_sentences' story.id page.id %}"
+           class="btn-cancel">
+            Cancel
+        </a>
+
+        <button type="submit" class="btn-delete">
+            Yes, Delete Sentence
+        </button>
+    </form>
+
+</div>
+{% endblock %}

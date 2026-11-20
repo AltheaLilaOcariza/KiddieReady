@@ -56,9 +56,19 @@
                             <h2>{{ child.name }}</h2>
                             <p>{{ child.level }}</p>
 
+                            <!-- Select Child -->
                             <form method="POST"
-                                  action="{% url 'delete_child' child.id %}"
-                                  onsubmit="return confirm('Are you sure you want to delete this profile?');">
+                                action="{% url 'select_child' child.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="select-button">
+                                    Select Profile
+                                </button>
+                            </form>
+
+                            <!-- Delete Child -->
+                            <form method="POST"
+                                action="{% url 'delete_child' child.id %}"
+                                onsubmit="return confirm('Are you sure you want to delete this profile?');">
                                 {% csrf_token %}
                                 <button type="submit" class="delete-button">
                                     Delete Profile
@@ -72,6 +82,7 @@
                         No child profiles yet. Add your first profile!
                     </p>
                 {% endfor %}
+
 
                 <!-- Add Profile Card -->
                 <details class="add-profile-card">
