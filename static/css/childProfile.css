@@ -397,3 +397,31 @@ body {
         transition: none !important;
     }
 }
+
+
+/* Cute Select Profile Button */
+.select-button {
+    background: linear-gradient(135deg, #a8e6a1, #72d572);
+    color: #246b24;
+    border: 2px solid #ffffff;
+    border-radius: 25px;
+    padding: 9px 22px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #55b957;
+    transition: all 0.2s ease;
+    margin: 8px 0;
+}
+
+.select-button:hover {
+    background: linear-gradient(135deg, #c5f5bd, #8be58b);
+    transform: translateY(-3px);
+    box-shadow: 0 7px 0 #55b957;
+}
+
+.select-button:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #55b957;
+}

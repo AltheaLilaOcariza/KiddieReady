@@ -1,0 +1,72 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ story.title }} | KiddieReady</title>
+
+    <link rel="stylesheet" href="{% static 'stories/css/story_detail.css' %}">
+</head>
+
+<body>
+
+    <header class="detail-header">
+        <a href="{% url 'child_dashboard' %}" class="back-button">
+            ← Back to Stories
+        </a>
+
+        <img src="{% static 'img/kiddie.png' %}" alt="KiddieReady">
+    </header>
+
+    <main class="detail-container">
+
+        <section class="story-detail-card">
+
+            <div class="story-cover">
+                {% if story.cover_image %}
+                    <img src="{{ story.cover_image.url }}" alt="{{ story.title }}">
+                {% else %}
+                    <div class="placeholder-cover">📖</div>
+                {% endif %}
+            </div>
+
+            <div class="story-information">
+
+                <span class="difficulty">
+                    {{ story.get_difficulty_display }}
+                </span>
+
+                <h1>{{ story.title }}</h1>
+
+                <h2>About This Story</h2>
+                <p>{{ story.description }}</p>
+
+                {% if story.learning_objectives %}
+                    <div class="learning-objectives">
+                        <h2>🌟 What You'll Learn</h2>
+                        <p>{{ story.learning_objectives|linebreaksbr }}</p>
+                    </div>
+                {% endif %}
+
+                <div class="story-actions">
+                    <a href="{% url 'child_dashboard' %}" class="back-link">
+                        Choose Another Story
+                    </a>
+
+                    <button type="button" class="start-reading-button" disabled>
+                        START READING! 📚
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

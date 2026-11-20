@@ -130,6 +130,20 @@ def delete_child(request, child_id):
 
     return redirect("child_profiles")
 
+@login_required
+def select_child(request, child_id):
+    if request.method == "POST":
+        child = get_object_or_404(
+            Child,
+            id=child_id,
+            parent=request.user
+        )
+
+        request.session["selected_child_id"] = child.id
+
+        return redirect("child_dashboard")
+
+    return redirect("child_profiles")
 
 def parent_logout(request):
     logout(request)

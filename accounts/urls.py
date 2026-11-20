@@ -31,4 +31,5 @@ urlpatterns = [
     path("children/", views.child_profiles, name="child_profiles"),
     path("children/add/", views.add_child, name="add_child"),
     path("children/delete/<int:child_id>/", views.delete_child, name="delete_child"),
+    path("children/select/<int:child_id>/", views.select_child, name="select_child"),
 ]

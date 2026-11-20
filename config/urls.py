@@ -20,6 +20,7 @@ from django.views.generic import TemplateView
 from . import views
 from django.conf import settings
 from django.conf.urls.static import static
+from stories import views as story_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -28,6 +29,9 @@ urlpatterns = [
     path("adminPanel/applications/", views.applications, name="adminApps"),
     path("accounts/", include("accounts.urls")),
     path("adminPanel/books/", include("stories.urls")),
+
+    path("child/dashboard/", story_views.child_dashboard, name="child_dashboard"),
+    path("child/story/<int:story_id>/", story_views.story_detail, name="story_detail"),
 ]
 
 if settings.DEBUG:

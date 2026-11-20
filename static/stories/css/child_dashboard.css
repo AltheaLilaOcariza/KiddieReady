@@ -1,0 +1,348 @@
+
+/* =========================================
+   KIDDIE READY - CHILD DASHBOARD
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', 'Comic Sans MS', sans-serif;
+    background: #FFF5F8;
+    color: #59445A;
+    min-height: 100vh;
+}
+
+/* HEADER */
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 7%;
+    background: #FFFFFF;
+    box-shadow: 0 3px 12px rgba(190, 120, 150, 0.12);
+}
+
+.logo img {
+    width: 155px;
+    height: auto;
+    object-fit: contain;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.settings-button,
+.logout-button {
+    text-decoration: none;
+    border: none;
+    border-radius: 25px;
+    padding: 11px 22px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.settings-button {
+    background: #FCE4EC;
+    color: #B85D7E;
+}
+
+.logout-button {
+    background: #FF9EB5;
+    color: white;
+    box-shadow: 0 4px 0 #E77D9A;
+}
+
+.settings-button:hover,
+.logout-button:hover {
+    transform: translateY(-2px);
+}
+
+/* MAIN CONTAINER */
+
+.dashboard-container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 35px auto;
+}
+
+/* CHILD PROFILE SECTION */
+
+.welcome-section {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 35px;
+    background: linear-gradient(135deg, #FFDCE9, #FFEAF1);
+    border-radius: 25px;
+    box-shadow: 0 6px 18px rgba(220, 140, 170, 0.12);
+}
+
+.child-avatar {
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 48px;
+    box-shadow: 0 4px 12px rgba(180, 100, 140, 0.15);
+}
+
+.welcome-information h1 {
+    color: #BD6687;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.welcome-information > p {
+    color: #896879;
+    font-size: 14px;
+}
+
+/* READING LEVEL */
+
+.reading-level {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    padding: 10px 20px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 3px 8px rgba(180, 100, 140, 0.10);
+}
+
+.reading-level > span {
+    font-size: 27px;
+}
+
+.reading-level small {
+    display: block;
+    color: #B17C94;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.reading-level strong {
+    display: block;
+    color: #BD6687;
+    font-size: 16px;
+    margin-top: 3px;
+}
+
+/* STORY SECTION */
+
+.story-section {
+    margin-top: 45px;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.section-heading h2 {
+    color: #BD6687;
+    font-size: 26px;
+    margin-bottom: 8px;
+}
+
+.section-heading p {
+    color: #98798A;
+    font-size: 14px;
+}
+
+/* STORY GRID */
+
+.story-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+/* STORY CARD */
+
+.story-card {
+    background: white;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(190, 120, 150, 0.12);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.story-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 22px rgba(190, 120, 150, 0.20);
+}
+
+/* STORY COVER */
+
+.story-cover {
+    height: 190px;
+    background: #FFE4ED;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.story-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.placeholder-cover {
+    font-size: 65px;
+}
+
+/* STORY INFORMATION */
+
+.story-information {
+    padding: 20px;
+}
+
+.difficulty {
+    display: inline-block;
+    background: #FFE1EB;
+    color: #BD6687;
+    border-radius: 15px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.story-information h3 {
+    color: #694D61;
+    font-size: 19px;
+    margin-bottom: 9px;
+}
+
+.story-information p {
+    color: #927D8B;
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 42px;
+}
+
+
+/* START BUTTON */
+
+.start-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-top: 18px;
+    padding: 12px;
+    border: none;
+    border-radius: 20px;
+    background: #FFABC2;
+    color: white;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    box-shadow: 0 4px 0 #E88BA8;
+    cursor: pointer;
+    opacity: 1;
+    transition: 0.2s ease;
+}
+
+.start-button:hover {
+    background: #FF8FB1;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #E88BA8;
+}
+
+.start-button:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #E88BA8;
+}
+
+
+/* EMPTY STORY MESSAGE */
+
+.empty-stories {
+    grid-column: 1 / -1;
+    text-align: center;
+    background: white;
+    padding: 45px 20px;
+    border-radius: 22px;
+    color: #98798A;
+}
+
+.empty-stories span {
+    font-size: 55px;
+}
+
+.empty-stories h3 {
+    color: #BD6687;
+    margin: 12px 0 8px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 850px) {
+    .story-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard-header {
+        padding: 12px 5%;
+    }
+
+    .logo img {
+        width: 120px;
+    }
+
+    .header-actions {
+        gap: 8px;
+    }
+
+    .settings-button,
+    .logout-button {
+        padding: 9px 13px;
+        font-size: 11px;
+    }
+
+    .dashboard-container {
+        width: 92%;
+        margin: 22px auto;
+    }
+
+    .welcome-section {
+        flex-direction: column;
+        text-align: center;
+        padding: 28px 15px;
+    }
+
+    .welcome-information h1 {
+        font-size: 24px;
+    }
+
+    .story-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading h2 {
+        font-size: 22px;
+    }
+}

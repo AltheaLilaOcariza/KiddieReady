@@ -8,6 +8,7 @@ from django.shortcuts import (
 from django.contrib.auth.decorators import login_required
 from .forms import StoryForm, StoryPageForm, StorySentenceForm
 from .models import Story, StoryPage, StorySentence
+from accounts.models import Child
 
 
 @login_required
@@ -319,5 +320,53 @@ def delete_sentence(request, story_id, page_id, sentence_id):
             'story': story,
             'page': page,
             'sentence': sentence,
+        }
+    )
+
+@login_required
+def child_dashboard(request):
+    selected_child_id = request.session.get("selected_child_id")
+
+    child = get_object_or_404(
+        Child,
+        id=selected_child_id,
+        parent=request.user
+    )
+
+    stories = Story.objects.filter(is_published=True)
+
+    return render(
+        request,
+        "stories/child_dashboard.html",
+        {
+            "child": child,
+            "stories": stories,
+        }
+    )
+
+
+@login_required
+def story_detail(request, story_id):
+    selected_child_id = request.session.get("selected_child_id")
+
+    # Verify that the selected child belongs to this parent.
+    get_object_or_404(
+        Child,
+        id=selected_child_id,
+        parent=request.user
+    )
+
+    # Children can only view published stories.
+    story = get_object_or_404(
+        Story,
+        id=story_id,
+        is_published=True
+    )
+
+    return render(
+        request,
+        "stories/story_detail.html",
+        {
+            "story": story,
         }
     )
