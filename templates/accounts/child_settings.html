@@ -1,0 +1,181 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Reading Settings | KiddieReady</title>
+
+    <link rel="stylesheet" href="{% static 'css/child_mode.css' %}">
+    <link rel="stylesheet" href="{% static 'css/child_settings.css' %}">
+</head>
+
+<body data-theme="{{ preferences.theme }}"
+      data-dark-mode="{{ preferences.dark_mode|yesno:'true,false' }}"
+      data-font="{{ preferences.font_family }}"
+      data-font-size="{{ preferences.font_size }}">
+
+    <header class="settings-header">
+        <a href="{% url 'child_dashboard' %}" class="back-button">
+            ← Back to Dashboard
+        </a>
+
+        <img src="{% static 'img/kiddie.png' %}" alt="KiddieReady">
+    </header>
+
+    <main class="settings-container">
+
+        <section class="settings-heading">
+            <h1>⚙️ My Reading Settings</h1>
+            <p>Hello, {{ child.name }}! Customize your reading experience.</p>
+        </section>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" id="settings-form">
+            {% csrf_token %}
+
+            <!-- COLOR THEME -->
+            <section class="settings-card">
+                <h2>🎨 Choose Your Color Theme</h2>
+
+                <div class="theme-options">
+                    <label class="theme-option">
+                        <input type="radio" name="theme" value="pink"
+                            {% if preferences.theme == 'pink' %}checked{% endif %}>
+                        <span class="theme-preview pink-theme">🌸 Pink</span>
+                    </label>
+
+                    <label class="theme-option">
+                        <input type="radio" name="theme" value="blue"
+                            {% if preferences.theme == 'blue' %}checked{% endif %}>
+                        <span class="theme-preview blue-theme">💙 Blue</span>
+                    </label>
+
+                    <label class="theme-option">
+                        <input type="radio" name="theme" value="green"
+                            {% if preferences.theme == 'green' %}checked{% endif %}>
+                        <span class="theme-preview green-theme">🍀 Green</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- DARK MODE -->
+            <section class="settings-card">
+                <div class="setting-row">
+                    <div>
+                        <h2>🌙 Dark Mode</h2>
+                        <p>Choose a darker appearance for reading.</p>
+                    </div>
+
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="dark_mode"
+                            {% if preferences.dark_mode %}checked{% endif %}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- FONT FAMILY -->
+            <section class="settings-card">
+                <h2>🔠 Choose Your Font</h2>
+
+                <div class="font-options">
+                    <label class="font-option">
+                        <input type="radio" name="font_family" value="poppins"
+                            {% if preferences.font_family == 'poppins' %}checked{% endif %}>
+                        <span style="font-family: Poppins, sans-serif;">
+                            Aa - Poppins
+                        </span>
+                    </label>
+
+                    <label class="font-option">
+                        <input type="radio" name="font_family" value="comic-sans"
+                            {% if preferences.font_family == 'comic-sans' %}checked{% endif %}>
+                        <span style="font-family: 'Comic Sans MS', cursive;">
+                            Aa - Comic Sans MS
+                        </span>
+                    </label>
+
+                    <label class="font-option">
+                        <input type="radio" name="font_family" value="arial"
+                            {% if preferences.font_family == 'arial' %}checked{% endif %}>
+                        <span style="font-family: Arial, sans-serif;">
+                            Aa - Arial
+                        </span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- FONT SIZE -->
+            <section class="settings-card">
+                <h2>📏 Font Size</h2>
+
+                <div class="size-options">
+                    {% for value, label in preferences.FONT_SIZE_CHOICES %}
+                        <label>
+                            <input type="radio" name="font_size" value="{{ value }}"
+                                {% if preferences.font_size == value %}checked{% endif %}>
+                            <span>{{ label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- VOLUME -->
+            <section class="settings-card">
+                <h2>🔊 Narration Volume</h2>
+
+                <div class="volume-control">
+                    <span>🔉</span>
+
+                    <input
+                        type="range"
+                        name="narration_volume"
+                        id="volume-slider"
+                        min="0"
+                        max="100"
+                        value="{{ preferences.narration_volume }}"
+                    >
+
+                    <span>🔊</span>
+
+                    <strong id="volume-value">
+                        {{ preferences.narration_volume }}%
+                    </strong>
+                </div>
+
+                <p>Adjust the volume of story narration.</p>
+            </section>
+
+            <!-- PREVIEW -->
+            <section class="settings-card preview-card">
+                <h2>👀 Preview</h2>
+                <div class="preview-content" id="settings-preview">
+                    <h3>My Reading Adventure!</h3>
+                    <p>The little blueberry loves reading wonderful stories.</p>
+                </div>
+            </section>
+
+            <div class="save-container">
+                <button type="submit" class="save-button">
+                    💾 Save Settings
+                </button>
+            </div>
+
+        </form>
+
+    </main>
+
+    <script src="{% static 'js/child_settings.js' %}"></script>
+</body>
+</html>

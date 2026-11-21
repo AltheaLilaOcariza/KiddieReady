@@ -9,7 +9,7 @@ from django.core.exceptions import ValidationError
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.hashers import check_password
 
-from .models import Child, ParentSecurity
+from .models import Child, ParentSecurity, ChildPreferences
 
 def register(request):
     if request.method == "POST":
@@ -200,3 +200,64 @@ def parent_logout(request):
 
     logout(request)
     return redirect("parent_login")
+
+
+@login_required
+def child_settings(request):
+    selected_child_id = request.session.get("selected_child_id")
+
+    child = get_object_or_404(
+        Child,
+        id=selected_child_id,
+        parent=request.user
+    )
+
+    preferences, created = ChildPreferences.objects.get_or_create(
+        child=child
+    )
+
+    if request.method == "POST":
+        theme = request.POST.get("theme")
+        dark_mode = request.POST.get("dark_mode") == "on"
+        font_family = request.POST.get("font_family")
+        font_size = request.POST.get("font_size")
+        volume = request.POST.get("narration_volume")
+
+        valid_themes = dict(ChildPreferences.THEME_CHOICES)
+        valid_fonts = dict(ChildPreferences.FONT_CHOICES)
+        valid_sizes = dict(ChildPreferences.FONT_SIZE_CHOICES)
+
+        if theme not in valid_themes:
+            messages.error(request, "Please select a valid color theme.")
+        elif font_family not in valid_fonts:
+            messages.error(request, "Please select a valid font.")
+        elif font_size not in valid_sizes:
+            messages.error(request, "Please select a valid font size.")
+        else:
+            try:
+                volume = int(volume)
+
+                if not 0 <= volume <= 100:
+                    raise ValueError
+
+                preferences.theme = theme
+                preferences.dark_mode = dark_mode
+                preferences.font_family = font_family
+                preferences.font_size = font_size
+                preferences.narration_volume = volume
+                preferences.save()
+
+                messages.success(request, "Your settings have been saved!")
+                return redirect("child_dashboard")
+
+            except (TypeError, ValueError):
+                messages.error(request, "Volume must be between 0 and 100.")
+
+    return render(
+        request,
+        "accounts/child_settings.html",
+        {
+            "child": child,
+            "preferences": preferences,
+        }
+    )
