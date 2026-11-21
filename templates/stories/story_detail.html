@@ -36,9 +36,17 @@
 
             <div class="story-information">
 
-                <span class="difficulty">
-                    {{ story.get_difficulty_display }}
-                </span>
+                <div class="story-meta">
+                    <span class="difficulty">
+                        {{ story.get_difficulty_display }}
+                    </span>
+
+                    {% if story.estimated_reading_time %}
+                        <span class="reading-time">
+                            ⏱️ {{ story.estimated_reading_time }} min read
+                        </span>
+                    {% endif %}
+                </div>
 
                 <h1>{{ story.title }}</h1>
 
@@ -57,7 +65,7 @@
                         Choose Another Story
                     </a>
 
-                    <button type="button" class="start-reading-button" disabled>
+                    <button type="button" class="start-reading-button">
                         START READING! 📚
                     </button>
                 </div>

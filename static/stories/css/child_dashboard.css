@@ -40,7 +40,7 @@ body {
 }
 
 .settings-button,
-.logout-button {
+.parent-access-button {
     text-decoration: none;
     border: none;
     border-radius: 25px;
@@ -50,21 +50,18 @@ body {
     font-weight: bold;
     cursor: pointer;
     transition: 0.2s ease;
-}
-
-.settings-button {
     background: #FCE4EC;
     color: #B85D7E;
 }
 
-.logout-button {
-    background: #FF9EB5;
-    color: white;
-    box-shadow: 0 4px 0 #E77D9A;
+.settings-button,
+.parent-access-button {
+    background: #FCE4EC;
+    color: #B85D7E;
 }
 
 .settings-button:hover,
-.logout-button:hover {
+.parent-access-button:hover {
     transform: translateY(-2px);
 }
 
@@ -318,7 +315,7 @@ body {
     }
 
     .settings-button,
-    .logout-button {
+    .parent-access-button {
         padding: 9px 13px;
         font-size: 11px;
     }

@@ -64,6 +64,16 @@
             </div>
 
             <div class="form-group">
+                <label for="{{ form.estimated_reading_time.id_for_label }}">
+                    Estimated Reading Time (minutes)
+                </label>
+                {{ form.estimated_reading_time }}
+                <small>
+                    Enter the estimated number of minutes needed to read this story.
+                </small>
+            </div>
+
+            <div class="form-group">
                 <label for="{{ form.difficulty.id_for_label }}">
                     Difficulty Level
                 </label>

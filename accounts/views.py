@@ -6,9 +6,10 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.contrib.auth.hashers import make_password
+from django.contrib.auth.hashers import check_password
 
-from .models import Child
-
+from .models import Child, ParentSecurity
 
 def register(request):
     if request.method == "POST":
@@ -16,6 +17,8 @@ def register(request):
         email = request.POST.get("email", "").strip()
         password = request.POST.get("password", "")
         confirm_password = request.POST.get("confirm_password", "")
+        parent_pin = request.POST.get("parent_pin", "")
+        confirm_parent_pin = request.POST.get("confirm_parent_pin", "")
 
         if not username or not email or not password or not confirm_password:
             messages.error(request, "Please complete all fields.")
@@ -29,6 +32,15 @@ def register(request):
         elif password != confirm_password:
             messages.error(request, "Passwords do not match.")
 
+        elif not parent_pin.isdigit() or not 4 <= len(parent_pin) <= 6:
+            messages.error(
+                request,
+                "Parent PIN must contain 4 to 6 digits."
+            )
+
+        elif parent_pin != confirm_parent_pin:
+            messages.error(request, "Parent PINs do not match.")
+
         else:
             try:
                 validate_password(password)
@@ -39,6 +51,11 @@ def register(request):
                     password=password
                 )
 
+                ParentSecurity.objects.create(
+                    parent=user,
+                    pin=make_password(parent_pin)
+                )
+
                 login(request, user)
                 return redirect("child_profiles")
 
@@ -46,7 +63,14 @@ def register(request):
                 for message in error.messages:
                     messages.error(request, message)
 
-    return render(request, "accounts/register.html")
+    return render(
+        request,
+        "accounts/register.html",
+        {
+            "username": request.POST.get("username", ""),
+            "email": request.POST.get("email", ""),
+        }
+    )
 
 
 def parent_login(request):
@@ -140,11 +164,39 @@ def select_child(request, child_id):
         )
 
         request.session["selected_child_id"] = child.id
+        request.session.pop("parent_mode_unlocked", None)
 
         return redirect("child_dashboard")
 
     return redirect("child_profiles")
 
+@login_required
+def parent_access(request):
+    if request.method == "POST":
+        parent_pin = request.POST.get("parent_pin", "")
+
+        security = ParentSecurity.objects.filter(
+            parent=request.user
+        ).first()
+
+        if security and check_password(parent_pin, security.pin):
+            request.session["parent_mode_unlocked"] = True
+            return redirect("child_profiles")
+
+        messages.error(request, "Incorrect Parent PIN. Please try again.")
+
+    return render(request, "accounts/parent_access.html")
+
+@login_required
 def parent_logout(request):
+    if request.method != "POST":
+        return redirect("child_dashboard")
+
+    if not request.session.get("parent_mode_unlocked"):
+        return redirect("parent_access")
+
+    request.session.pop("parent_mode_unlocked", None)
+    request.session.pop("selected_child_id", None)
+
     logout(request)
     return redirect("parent_login")

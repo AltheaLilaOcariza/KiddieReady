@@ -26,12 +26,9 @@
                 ⚙️ Settings
             </a>
 
-            <form method="POST" action="{% url 'parent_logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="logout-button">
-                    Log Out
-                </button>
-            </form>
+            <a href="{% url 'parent_access' %}" class="parent-access-button">
+                🔒 Parent Access
+            </a>
         </nav>
 
     </header>

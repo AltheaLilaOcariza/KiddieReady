@@ -23,6 +23,13 @@ class Story(models.Model):
     blank=True,
     help_text="What children should learn after reading this story."
     )
+
+    estimated_reading_time = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        help_text="Estimated reading time in minutes."
+    )
+
     difficulty = models.CharField(
         max_length=20,
         choices=DIFFICULTY_CHOICES,

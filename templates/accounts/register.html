@@ -26,11 +26,13 @@
 
             <label for="username">Username</label>
             <input type="text" id="username" name="username"
-                   placeholder="Enter your username" required>
+                    placeholder="Enter your username"
+                    value="{{ username }}" required>
 
             <label for="email">Email Address</label>
             <input type="email" id="email" name="email"
-                   placeholder="Enter your email" required>
+                    placeholder="Enter your email"
+                    value="{{ email }}" required>
 
             <label for="password">Password</label>
             <input type="password" id="password" name="password"
@@ -40,6 +42,47 @@
             <input type="password" id="confirm_password"
                    name="confirm_password"
                    placeholder="Confirm your password" required>
+
+            <div class="pin-notice">
+                <h3>🔐 Parent PIN Security</h3>
+                <p>
+                    Create a 4–6 digit PIN. You will need this PIN whenever
+                    you want to switch from Child Mode to Parent Mode or log
+                    out of your KiddieReady account.
+                </p>
+                <small>
+                    Your child can still access reading settings, including
+                    themes and font sizes, without entering this PIN.
+                </small>
+            </div>
+
+            <label for="parent_pin">Parent PIN</label>
+            <input
+                type="password"
+                id="parent_pin"
+                name="parent_pin"
+                placeholder="Create a 4–6 digit PIN"
+                inputmode="numeric"
+                minlength="4"
+                maxlength="6"
+                pattern="[0-9]{4,6}"
+                autocomplete="new-password"
+                required
+            >
+
+            <label for="confirm_parent_pin">Confirm Parent PIN</label>
+            <input
+                type="password"
+                id="confirm_parent_pin"
+                name="confirm_parent_pin"
+                placeholder="Re-enter your Parent PIN"
+                inputmode="numeric"
+                minlength="4"
+                maxlength="6"
+                pattern="[0-9]{4,6}"
+                autocomplete="new-password"
+                required
+            >
 
             <button type="submit">Create Account</button>
         </form>

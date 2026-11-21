@@ -1,0 +1,49 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Access | KiddieReady</title>
+    <link rel="stylesheet" href="{% static 'css/register.css' %}">
+</head>
+<body>
+    <main>
+        <h1>Parent Access 🔒</h1>
+        <p>Enter your Parent PIN to continue.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label for="parent_pin">Parent PIN</label>
+            <input
+                type="password"
+                id="parent_pin"
+                name="parent_pin"
+                placeholder="Enter your 4–6 digit PIN"
+                inputmode="numeric"
+                minlength="4"
+                maxlength="6"
+                pattern="[0-9]{4,6}"
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit">Verify PIN</button>
+        </form>
+
+        <p>
+            <a href="{% url 'child_dashboard' %}">
+                Back to Child Mode
+            </a>
+        </p>
+    </main>
+</body>
+</html>

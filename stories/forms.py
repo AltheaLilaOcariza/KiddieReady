@@ -53,6 +53,7 @@ class StoryForm(forms.ModelForm):
             'title',
             'description',
             'learning_objectives',
+            'estimated_reading_time',
             'difficulty',
             'cover_image',
             'is_published',
@@ -74,6 +75,12 @@ class StoryForm(forms.ModelForm):
                 'class': 'form-control',
                 'placeholder': 'What should children learn from this story?',
                 'rows': 3
+            }),
+
+            'estimated_reading_time': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '1',
+                'placeholder': 'Estimated reading time in minutes'
             }),
 
             'difficulty': forms.Select(attrs={
