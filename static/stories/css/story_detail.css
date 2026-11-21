@@ -93,6 +93,24 @@ body {
     padding: 35px 45px;
 }
 
+.story-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.reading-time {
+    display: inline-block;
+    background: #E8F5E9;
+    color: #568B60;
+    border-radius: 15px;
+    padding: 6px 15px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
 .difficulty {
     display: inline-block;
     background: #FFE1EB;
@@ -101,7 +119,6 @@ body {
     padding: 6px 15px;
     font-size: 12px;
     font-weight: bold;
-    margin-bottom: 15px;
 }
 
 .story-information h1 {
@@ -165,8 +182,20 @@ body {
     font-size: 13px;
     font-weight: bold;
     box-shadow: 0 4px 0 #E88BA8;
-    cursor: not-allowed;
-    opacity: 0.75;
+    cursor: pointer;
+    opacity: 1;
+    transition: 0.2s ease;
+}
+
+.start-reading-button:hover {
+    background: #FF8FB1;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #E88BA8;
+}
+
+.start-reading-button:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #E88BA8;
 }
 
 /* RESPONSIVE DESIGN */
