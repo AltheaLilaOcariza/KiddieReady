@@ -10,10 +10,8 @@
 }
 
 body {
-    font-family: 'Poppins', 'Comic Sans MS', sans-serif;
-    background: #FFF5F8;
-    color: #59445A;
     min-height: 100vh;
+    transition: background 0.3s ease, color 0.3s ease;
 }
 
 /* HEADER */
@@ -293,6 +291,20 @@ body {
     margin: 12px 0 8px;
 }
 
+/* SUCCESS NOTIFICATION */
+
+.dashboard-message {
+    padding: 13px 20px;
+    margin-bottom: 20px;
+    border-radius: 15px;
+    background: #E2F3E5;
+    color: #47875A;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+    box-shadow: 0 3px 8px rgba(100, 150, 100, 0.10);
+}
+
 /* RESPONSIVE DESIGN */
 
 @media (max-width: 850px) {
@@ -342,4 +354,187 @@ body {
     .section-heading h2 {
         font-size: 22px;
     }
+}
+
+/* =========================================
+   CHILD PREFERENCES - DASHBOARD THEMES
+========================================= */
+
+/* HEADER */
+
+.dashboard-header {
+    background: var(--card-bg);
+}
+
+.settings-button,
+.parent-access-button {
+    background: var(--soft-bg);
+    color: var(--primary-color);
+}
+
+/* CHILD PROFILE */
+
+.welcome-section {
+    background: linear-gradient(
+        135deg,
+        var(--soft-bg),
+        var(--page-bg)
+    );
+}
+
+.welcome-information h1,
+.section-heading h2,
+.empty-stories h3 {
+    color: var(--primary-color);
+}
+
+.welcome-information > p,
+.section-heading p,
+.story-information p {
+    color: var(--muted-color);
+}
+
+.child-avatar,
+.reading-level {
+    background: var(--card-bg);
+}
+
+.reading-level small {
+    color: var(--muted-color);
+}
+
+.reading-level strong {
+    color: var(--primary-color);
+}
+
+/* STORY CARDS */
+
+.story-card {
+    background: var(--card-bg);
+}
+
+.story-cover {
+    background: var(--soft-bg);
+}
+
+.difficulty {
+    background: var(--soft-bg);
+    color: var(--primary-color);
+}
+
+.story-information h3 {
+    color: var(--text-color);
+}
+
+.start-button {
+    background: var(--accent-color);
+    box-shadow: 0 4px 0 var(--primary-color);
+}
+
+.start-button:hover {
+    background: var(--primary-color);
+    box-shadow: 0 6px 0 var(--primary-color);
+}
+
+.start-button:active {
+    box-shadow: 0 2px 0 var(--primary-color);
+}
+
+/* EMPTY STORIES */
+
+.empty-stories {
+    background: var(--card-bg);
+    color: var(--muted-color);
+}
+
+/* DARK MODE */
+
+body[data-dark-mode="true"] .child-avatar {
+    background: var(--soft-bg);
+}
+
+body[data-dark-mode="true"] .start-button {
+    color: #FFFFFF;
+}
+
+body[data-dark-mode="true"] .dashboard-message {
+    background: #304B3A;
+    color: #B8E8C3;
+}
+
+/* =========================================
+   CHILD PREFERENCES - FONT SIZE
+========================================= */
+
+/* SMALL */
+body[data-font-size="small"] .welcome-information h1 {
+    font-size: 24px;
+}
+
+body[data-font-size="small"] .welcome-information > p,
+body[data-font-size="small"] .section-heading p,
+body[data-font-size="small"] .story-information p {
+    font-size: 12px;
+}
+
+body[data-font-size="small"] .section-heading h2 {
+    font-size: 22px;
+}
+
+body[data-font-size="small"] .story-information h3 {
+    font-size: 17px;
+}
+
+body[data-font-size="small"] .settings-button,
+body[data-font-size="small"] .parent-access-button,
+body[data-font-size="small"] .start-button {
+    font-size: 12px;
+}
+
+/* MEDIUM */
+body[data-font-size="medium"] .welcome-information h1 {
+    font-size: 30px;
+}
+
+body[data-font-size="medium"] .welcome-information > p,
+body[data-font-size="medium"] .section-heading p,
+body[data-font-size="medium"] .story-information p {
+    font-size: 14px;
+}
+
+body[data-font-size="medium"] .section-heading h2 {
+    font-size: 26px;
+}
+
+body[data-font-size="medium"] .story-information h3 {
+    font-size: 19px;
+}
+
+/* LARGE */
+body[data-font-size="large"] .welcome-information h1 {
+    font-size: 36px;
+}
+
+body[data-font-size="large"] .welcome-information > p,
+body[data-font-size="large"] .section-heading p,
+body[data-font-size="large"] .story-information p {
+    font-size: 17px;
+}
+
+body[data-font-size="large"] .section-heading h2 {
+    font-size: 32px;
+}
+
+body[data-font-size="large"] .story-information h3 {
+    font-size: 24px;
+}
+
+body[data-font-size="large"] .settings-button,
+body[data-font-size="large"] .parent-access-button,
+body[data-font-size="large"] .start-button {
+    font-size: 16px;
+}
+
+body[data-font-size="large"] .difficulty {
+    font-size: 13px;
 }

@@ -1,0 +1,83 @@
+/* =========================================
+   KIDDIEREADY - SHARED CHILD MODE SETTINGS
+========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+/* DEFAULT THEME: PINK */
+
+body {
+    --primary-color: #BD6687;
+    --accent-color: #FFABC2;
+    --page-bg: #FFF5F8;
+    --card-bg: #FFFFFF;
+    --text-color: #59445A;
+    --muted-color: #98798A;
+    --soft-bg: #FCE4EC;
+
+    font-family: 'Poppins', sans-serif;
+    background: var(--page-bg);
+    color: var(--text-color);
+}
+
+/* BLUE THEME */
+
+body[data-theme="blue"] {
+    --primary-color: #477EBD;
+    --accent-color: #83B8EE;
+    --page-bg: #F2F8FF;
+    --card-bg: #FFFFFF;
+    --text-color: #40566D;
+    --muted-color: #7B91A8;
+    --soft-bg: #E2F0FC;
+}
+
+/* GREEN THEME */
+
+body[data-theme="green"] {
+    --primary-color: #47875A;
+    --accent-color: #83C995;
+    --page-bg: #F2FAF3;
+    --card-bg: #FFFFFF;
+    --text-color: #405C48;
+    --muted-color: #7B9882;
+    --soft-bg: #E2F3E5;
+}
+
+/* DARK MODE */
+
+body[data-dark-mode="true"] {
+    --page-bg: #20242B;
+    --card-bg: #2D333D;
+    --text-color: #F1F1F1;
+    --muted-color: #C0C5CE;
+    --soft-bg: #3A424E;
+}
+
+/* FONT FAMILY */
+
+body[data-font="poppins"] {
+    font-family: 'Poppins', sans-serif;
+}
+
+body[data-font="comic-sans"] {
+    font-family: 'Comic Sans MS', cursive;
+}
+
+body[data-font="arial"] {
+    font-family: Arial, sans-serif;
+}
+
+/* FONT SIZE */
+
+body[data-font-size="small"] {
+    font-size: 14px;
+}
+
+body[data-font-size="medium"] {
+    font-size: 16px;
+}
+
+body[data-font-size="large"] {
+    font-size: 19px;
+}
