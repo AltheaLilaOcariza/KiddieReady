@@ -10,10 +10,8 @@
 }
 
 body {
-    font-family: 'Poppins', 'Comic Sans MS', sans-serif;
-    background: #FFF5F8;
-    color: #59445A;
     min-height: 100vh;
+    transition: background 0.3s ease, color 0.3s ease;
 }
 
 /* HEADER */
@@ -241,4 +239,130 @@ body {
     .start-reading-button {
         width: 100%;
     }
+}
+
+/* =========================================
+   CHILD PREFERENCES - STORY DETAILS
+========================================= */
+
+/* PAGE */
+
+body {
+    background: var(--page-bg);
+    color: var(--text-color);
+    font-family: 'Poppins', sans-serif;
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* HEADER */
+
+.detail-header {
+    background: var(--card-bg);
+}
+
+.back-button,
+.back-link {
+    background: var(--soft-bg);
+    color: var(--primary-color);
+}
+
+.back-button:hover {
+    background: var(--accent-color);
+}
+
+/* STORY CARD */
+
+.story-detail-card {
+    background: var(--card-bg);
+}
+
+/* STORY COVER */
+
+.story-cover {
+    background: var(--soft-bg);
+}
+
+/* STORY INFORMATION */
+
+.story-information h1,
+.story-information h2 {
+    color: var(--primary-color);
+}
+
+.story-information > p {
+    color: var(--text-color);
+}
+
+/* STORY LABELS */
+
+.difficulty {
+    background: var(--soft-bg);
+    color: var(--primary-color);
+}
+
+/* LEARNING OBJECTIVES */
+
+.learning-objectives {
+    background: var(--soft-bg);
+    border-left-color: var(--accent-color);
+}
+
+.learning-objectives p {
+    color: var(--text-color);
+}
+
+/* READING BUTTON */
+
+.start-reading-button {
+    background: var(--accent-color);
+    color: white;
+    box-shadow: 0 4px 0 var(--primary-color);
+}
+
+.start-reading-button:hover {
+    background: var(--primary-color);
+    box-shadow: 0 6px 0 var(--primary-color);
+}
+
+.start-reading-button:active {
+    box-shadow: 0 2px 0 var(--primary-color);
+}
+
+/* FONT SIZE */
+
+body[data-font-size="small"] .story-information > p,
+body[data-font-size="small"] .learning-objectives p {
+    font-size: 13px;
+}
+
+body[data-font-size="medium"] .story-information > p,
+body[data-font-size="medium"] .learning-objectives p {
+    font-size: 15px;
+}
+
+body[data-font-size="large"] .story-information > p,
+body[data-font-size="large"] .learning-objectives p {
+    font-size: 19px;
+}
+
+body[data-font-size="large"] .story-information h1 {
+    font-size: 36px;
+}
+
+/* DARK MODE */
+
+body[data-dark-mode="true"] .reading-time {
+    background: #304B3A;
+    color: #B8E8C3;
+}
+
+body[data-dark-mode="true"] .start-reading-button {
+    color: #FFFFFF;
+}
+
+.start-reading-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
 }

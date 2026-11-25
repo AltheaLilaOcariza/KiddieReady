@@ -1,0 +1,161 @@
+{
+    "title": "When I Feel Sad",
+    "description": "By: Demarquis Lamar John aka Mr. Mark",
+    "learning_objectives": "Learn how to understand your emotions and what to do!",
+    "estimated_reading_time": 5,
+    "difficulty": "beginner",
+    "is_published": true,
+    "cover_image": "stories/covers/Screenshot_2026-11-22_033603.jpg",
+    "pages": [
+        {
+            "page_number": 1,
+            "illustration": "stories/pages/page_1.jpg",
+            "narration_audio": "stories/narrations/page_1.m4a",
+            "sentences": [
+                {
+                    "sentence_number": 1,
+                    "content": "Some mornings I wake up feeling sad.",
+                    "vocabulary": []
+                }
+            ]
+        },
+        {
+            "page_number": 2,
+            "illustration": "stories/pages/page_2.jpg",
+            "narration_audio": "stories/narrations/page_2.m4a",
+            "sentences": [
+                {
+                    "sentence_number": 1,
+                    "content": "On sad mornings I practice my smile in the mirror a few extra times.",
+                    "vocabulary": [
+                        {
+                            "word": "Practice",
+                            "definition": "To do something again and again to get better at it.",
+                            "image": "",
+                            "pronunciation_audio": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "page_number": 3,
+            "illustration": "stories/pages/page_3.jpg",
+            "narration_audio": "stories/narrations/page_3.m4a",
+            "sentences": [
+                {
+                    "sentence_number": 1,
+                    "content": "Today is a bright color clothing day.",
+                    "vocabulary": [
+                        {
+                            "word": "Mood",
+                            "definition": "The way a person feels at a certain time.",
+                            "image": "",
+                            "pronunciation_audio": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "page_number": 4,
+            "illustration": "stories/pages/page_4.jpg",
+            "narration_audio": "stories/narrations/page_4.m4a",
+            "sentences": [
+                {
+                    "sentence_number": 1,
+                    "content": "Bright color clothing helps change my mood.",
+                    "vocabulary": [
+                        {
+                            "word": "Bright",
+                            "definition": "Full of light or strong color.",
+                            "image": "",
+                            "pronunciation_audio": ""
+                        },
+                        {
+                            "word": "Mood",
+                            "definition": "The way a person feels at a certain time.",
+                            "image": "",
+                            "pronunciation_audio": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "page_number": 5,
+            "illustration": "stories/pages/page_5.jpg",
+            "narration_audio": "stories/narrations/page_5.m4a",
+            "sentences": [
+                {
+                    "sentence_number": 1,
+                    "content": "Singing my favorite songs keep me in a good mood.",
+                    "vocabulary": [
+                        {
+                            "word": "Mood",
+                            "definition": "The way a person feels at a certain time.",
+                            "image": "",
+                            "pronunciation_audio": ""
+                        },
+                        {
+                            "word": "Favorite",
+                            "definition": "The one you like the most.",
+                            "image": "",
+                            "pronunciation_audio": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "page_number": 6,
+            "illustration": "stories/pages/page_6.jpg",
+            "narration_audio": "stories/narrations/page_6.m4a",
+            "sentences": [
+                {
+                    "sentence_number": 1,
+                    "content": "Coloring also helps to change my mood.",
+                    "vocabulary": [
+                        {
+                            "word": "Mood",
+                            "definition": "The way a person feels at a certain time.",
+                            "image": "",
+                            "pronunciation_audio": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "page_number": 7,
+            "illustration": "stories/pages/page_7.jpg",
+            "narration_audio": "stories/narrations/page_7.m4a",
+            "sentences": [
+                {
+                    "sentence_number": 1,
+                    "content": "What else can I do to help change my mood?",
+                    "vocabulary": [
+                        {
+                            "word": "Mood",
+                            "definition": "The way a person feels at a certain time.",
+                            "image": "",
+                            "pronunciation_audio": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "page_number": 8,
+            "illustration": "stories/pages/page_8.jpg",
+            "narration_audio": "stories/narrations/page_8.m4a",
+            "sentences": [
+                {
+                    "sentence_number": 1,
+                    "content": "Dancing always works!",
+                    "vocabulary": []
+                }
+            ]
+        }
+    ]
+}

@@ -8,7 +8,7 @@ from django.shortcuts import (
 from django.contrib.auth.decorators import login_required
 from .forms import StoryForm, StoryPageForm, StorySentenceForm
 from .models import Story, StoryPage, StorySentence
-from accounts.models import Child
+from accounts.models import Child, ChildPreferences
 
 
 @login_required
@@ -327,13 +327,27 @@ def delete_sentence(request, story_id, page_id, sentence_id):
 def child_dashboard(request):
     selected_child_id = request.session.get("selected_child_id")
 
+    # Verify and retrieve the selected child.
     child = get_object_or_404(
         Child,
         id=selected_child_id,
         parent=request.user
     )
 
+    # Retrieve the child's saved preferences.
+    preferences, created = ChildPreferences.objects.get_or_create(
+        child=child
+    )
+
+    # Retrieve the child's saved preferences.
+    preferences, created = ChildPreferences.objects.get_or_create(
+        child=child
+    )
+
     stories = Story.objects.filter(is_published=True)
+    preferences, created = ChildPreferences.objects.get_or_create(
+        child=child
+    )
 
     return render(
         request,
@@ -341,6 +355,7 @@ def child_dashboard(request):
         {
             "child": child,
             "stories": stories,
+            "preferences": preferences,
         }
     )
 
@@ -349,11 +364,16 @@ def child_dashboard(request):
 def story_detail(request, story_id):
     selected_child_id = request.session.get("selected_child_id")
 
-    # Verify that the selected child belongs to this parent.
-    get_object_or_404(
+    # Verify and retrieve the selected child.
+    child = get_object_or_404(
         Child,
         id=selected_child_id,
         parent=request.user
+    )
+
+    # Retrieve the child's saved preferences.
+    preferences, created = ChildPreferences.objects.get_or_create(
+        child=child
     )
 
     # Children can only view published stories.
@@ -368,5 +388,49 @@ def story_detail(request, story_id):
         "stories/story_detail.html",
         {
             "story": story,
+            "child": child,
+            "preferences": preferences,
+        }
+    )
+
+
+# ==================== ADDED BY THEA ======================
+
+@login_required
+def story_reader(request, story_id):
+    selected_child_id = request.session.get("selected_child_id")
+
+    # Make sure the selected child belongs to this parent.
+    child = get_object_or_404(
+        Child,
+        id=selected_child_id,
+        parent=request.user
+    )
+
+    # Retrieve the child's preferences.
+    preferences, created = ChildPreferences.objects.get_or_create(
+        child=child
+    )
+
+    # Only published stories can be read.
+    story = get_object_or_404(
+        Story,
+        id=story_id,
+        is_published=True
+    )
+
+    # Retrieve pages and their sentences.
+    pages = story.pages.prefetch_related(
+        "sentences"
+    ).all()
+
+    return render(
+        request,
+        "stories/story_reader.html",
+        {
+            "story": story,
+            "child": child,
+            "preferences": preferences,
+            "pages": pages,
         }
     )
