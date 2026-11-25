@@ -392,3 +392,45 @@ def story_detail(request, story_id):
             "preferences": preferences,
         }
     )
+
+
+# ==================== ADDED BY THEA ======================
+
+@login_required
+def story_reader(request, story_id):
+    selected_child_id = request.session.get("selected_child_id")
+
+    # Make sure the selected child belongs to this parent.
+    child = get_object_or_404(
+        Child,
+        id=selected_child_id,
+        parent=request.user
+    )
+
+    # Retrieve the child's preferences.
+    preferences, created = ChildPreferences.objects.get_or_create(
+        child=child
+    )
+
+    # Only published stories can be read.
+    story = get_object_or_404(
+        Story,
+        id=story_id,
+        is_published=True
+    )
+
+    # Retrieve pages and their sentences.
+    pages = story.pages.prefetch_related(
+        "sentences"
+    ).all()
+
+    return render(
+        request,
+        "stories/story_reader.html",
+        {
+            "story": story,
+            "child": child,
+            "preferences": preferences,
+            "pages": pages,
+        }
+    )

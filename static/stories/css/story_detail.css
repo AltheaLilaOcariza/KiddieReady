@@ -359,3 +359,10 @@ body[data-dark-mode="true"] .reading-time {
 body[data-dark-mode="true"] .start-reading-button {
     color: #FFFFFF;
 }
+
+.start-reading-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
