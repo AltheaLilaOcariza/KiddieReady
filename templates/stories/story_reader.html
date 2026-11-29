@@ -89,22 +89,64 @@
         <!-- Sentence and reading controls -->
         <div class="reader-content">
 
-            {% for page in pages %}
-            <div
-                class="sentence-page {% if forloop.first %}active{% endif %}"
-                data-page="{{ forloop.counter }}"
-            >
-                {% for sentence in page.sentences.all %}
-                    <p class="story-sentence" tabindex="0">
-                        {{ sentence.content }}
-                    </p>
-                {% empty %}
-                    <p class="empty-sentence">
-                        This page has no sentences yet.
-                    </p>
+            <!-- Sentence pages: each sentence can be tapped to hear it -->
+            <div id="sentenceDisplay" class="sentence-display">
+                {% for page in pages %}
+                <div
+                    class="sentence-page {% if forloop.first %}active{% endif %}"
+                    data-page="{{ forloop.counter }}"
+                >
+                    {% for sentence in page.sentences.all %}
+                        <div class="sentence-row">
+                            <p class="story-sentence" tabindex="0">
+                                {{ sentence.content }}
+                            </p>
+                            <button
+                                type="button"
+                                class="sentence-speak-button"
+                                aria-label="Read this sentence aloud"
+                                title="Read aloud"
+                            >
+                                <span aria-hidden="true">🔊</span>
+                            </button>
+                        </div>
+                    {% empty %}
+                        <p class="empty-sentence">
+                            This page has no sentences yet.
+                        </p>
+                    {% endfor %}
+                </div>
                 {% endfor %}
             </div>
-            {% endfor %}
+
+            <!-- Reading help replaces the sentence display when opened -->
+            <div
+                id="readingHint"
+                class="reading-hint"
+                aria-live="polite"
+                hidden
+            ></div>
+
+            <button
+                type="button"
+                id="showReadingHint"
+                class="reading-assistance-button"
+                aria-controls="readingHint"
+                aria-expanded="false"
+                hidden
+            >
+                💛 Help me read
+            </button>
+
+            <!-- Recognition feedback appears as a centered popup -->
+            <div
+                id="recognitionPopup"
+                class="recognition-popup"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+                hidden
+            ></div>
 
             <!-- Previous, microphone, and Next -->
             <div class="reading-controls">
@@ -147,6 +189,7 @@
                 Ready when you are! 🌟
             </p>
 
+            <span id="recognizedText" class="visually-hidden" aria-live="off"></span>
         </div>
     </section>
 
