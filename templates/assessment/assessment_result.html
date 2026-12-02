@@ -1,0 +1,92 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Assessment Result | KiddieReady</title>
+
+    <link rel="stylesheet" href="{% static 'css/child_mode.css' %}">
+    <link rel="stylesheet" href="{% static 'css/assessment_quiz.css' %}">
+</head>
+
+<body
+    data-theme="{{ preferences.theme }}"
+    data-dark-mode="{{ preferences.dark_mode|yesno:'true,false' }}"
+    data-font="{{ preferences.font_family }}"
+    data-font-size="{{ preferences.font_size }}"
+>
+
+<header class="quiz-header">
+    <div></div>
+
+    <div class="quiz-header-title">
+        <h1>Assessment Completed! 🌟</h1>
+        <p>Well done, {{ child.name }}!</p>
+    </div>
+
+    <div></div>
+</header>
+
+<main class="quiz-container">
+
+    <!-- ASSESSMENT RESULT -->
+
+    <section class="quiz-card active" style="text-align: center;">
+
+        <div style="font-size: 65px; margin-bottom: 15px;">
+            🏆
+        </div>
+
+        <h2 class="question-text">
+            You did it, {{ child.name }}!
+        </h2>
+
+        <p style="font-size: 20px; font-weight: 700; color: var(--primary-color);">
+            Your Score
+        </p>
+
+        <p style="font-size: 42px; font-weight: 800; color: var(--primary-color);">
+            {{ attempt.score }} / {{ attempt.total_questions }}
+        </p>
+
+        <!-- ENCOURAGING FEEDBACK -->
+
+        <p style="font-size: 18px; line-height: 1.6;">
+            {{ feedback }}
+        </p>
+
+        <p style="color: var(--muted-color);">
+            Story: {{ story.title }}
+        </p>
+
+        <!-- NAVIGATION BUTTONS -->
+
+        <div class="quiz-navigation" style="justify-content: center;">
+
+            <a
+                href="{% url 'story_detail' story.id %}"
+                class="quiz-button quiz-previous"
+                style="display: inline-flex; align-items: center; justify-content: center; text-decoration: none;"
+            >
+                Back to Story
+            </a>
+
+            <a
+                href="{% url 'child_dashboard' %}"
+                class="quiz-button quiz-submit"
+                style="display: inline-flex; align-items: center; justify-content: center; text-decoration: none;"
+            >
+                Home
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>
