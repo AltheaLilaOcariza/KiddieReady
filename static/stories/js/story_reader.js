@@ -26,12 +26,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         recognitionPopup.replaceChildren();
 
+        /*
         if (transcript) {
             const transcriptLine = document.createElement("p");
             transcriptLine.className = "recognition-transcript";
             transcriptLine.textContent = `You said: “${transcript}”`;
             recognitionPopup.appendChild(transcriptLine);
         }
+        */
 
         const feedback = document.createElement("p");
         feedback.className = "recognition-feedback";
@@ -60,6 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentPage = 0;
     let isPaused = false;
     let microphoneStream = null;
+    let hasCompletedRecording = false;
 
     const totalPages = storyPages.length;
 
@@ -80,6 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (index < 0 || index >= totalPages) return;
 
         currentPage = index;
+        hasCompletedRecording = false;
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
         if (recognitionPopup) recognitionPopup.hidden = true;
 
@@ -129,6 +133,30 @@ document.addEventListener("DOMContentLoaded", () => {
     nextButton.addEventListener("click", () => {
         showPage(currentPage + 1);
     });
+
+    // After the child finishes recording, tapping the reader's side edges
+    // navigates backward (left) or forward (right).
+    const readerCard = reader.querySelector(".reader-card");
+    if (readerCard) {
+        readerCard.addEventListener("click", event => {
+            if (!hasCompletedRecording || isPaused) return;
+
+            // Keep sentence audio, help words, and controls working normally.
+            if (event.target.closest("button, a, input, textarea, select, .story-sentence")) {
+                return;
+            }
+
+            const bounds = readerCard.getBoundingClientRect();
+            const tapX = event.clientX - bounds.left;
+            const sideZone = bounds.width * 0.20;
+
+            if (tapX <= sideZone) {
+                showPage(currentPage - 1);
+            } else if (tapX >= bounds.width - sideZone) {
+                showPage(currentPage + 1);
+            }
+        });
+    }
 
     // Pause / resume
     pauseButton.addEventListener("click", () => {
@@ -212,6 +240,9 @@ const recognizedText = document.getElementById("recognizedText");
 
 let recognition = null;
 let isListening = false;
+let userRequestedStop = false;
+let isRecognitionActive = false;
+let recognitionRestartTimer = null;
 let finalTranscript = "";
 
 /* =====================================
@@ -244,10 +275,40 @@ function normalizeText(text) {
         .trim();
 }
 
-// Compare the expected sentence with the recognized words.
-function compareSentences(expected, recognized) {
-    return normalizeText(expected) ===
-           normalizeText(recognized);
+// Compare expected and recognized words while allowing small recognition errors.
+function calculateReadingAccuracy(expected, recognized) {
+    const expectedWords = normalizeText(expected).split(" ").filter(Boolean);
+    const recognizedWords = normalizeText(recognized).split(" ").filter(Boolean);
+
+    if (!expectedWords.length || !recognizedWords.length) {
+        return { accuracy: 0, expectedCount: expectedWords.length, recognizedCount: recognizedWords.length };
+    }
+
+    const distance = Array.from(
+        { length: expectedWords.length + 1 },
+        () => Array(recognizedWords.length + 1).fill(0)
+    );
+
+    for (let i = 0; i <= expectedWords.length; i++) distance[i][0] = i;
+    for (let j = 0; j <= recognizedWords.length; j++) distance[0][j] = j;
+
+    for (let i = 1; i <= expectedWords.length; i++) {
+        for (let j = 1; j <= recognizedWords.length; j++) {
+            const cost = expectedWords[i - 1] === recognizedWords[j - 1] ? 0 : 1;
+            distance[i][j] = Math.min(
+                distance[i - 1][j] + 1,
+                distance[i][j - 1] + 1,
+                distance[i - 1][j - 1] + cost
+            );
+        }
+    }
+
+    const edits = distance[expectedWords.length][recognizedWords.length];
+    const accuracy = Math.max(0, Math.round(
+        ((expectedWords.length - edits) / expectedWords.length) * 100
+    ));
+
+    return { accuracy, expectedCount: expectedWords.length, recognizedCount: recognizedWords.length };
 }
 
 // =======================================================
@@ -349,11 +410,12 @@ if (!SpeechRecognition) {
     recognition = new SpeechRecognition();
 
     recognition.lang = "en-US";
-    recognition.continuous = false;
+    recognition.continuous = true;
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
 
     recognition.onstart = () => {
+        isRecognitionActive = true;
         isListening = true;
 
         micButton.classList.add("is-listening");
@@ -385,18 +447,48 @@ if (!SpeechRecognition) {
     recognition.onerror = event => {
         console.error("Speech recognition error:", event.error);
 
-        const errorMessage = event.error === "not-allowed"
-            ? "Please allow microphone access."
-            : "I couldn't hear you clearly. Try again! 😊";
-        micStatus.textContent = "Ready when you are! 🌟";
-        showRecognitionPopup(errorMessage);
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            isListening = false;
+            userRequestedStop = false;
+            clearTimeout(recognitionRestartTimer);
+            micButton.classList.remove("is-listening");
+            micButtonText.textContent = "Microphone";
+            micStatus.textContent = "Please allow microphone access.";
+            showRecognitionPopup("Please allow microphone access.");
+            return;
+        }
+
+        // Silence is normal while a child pauses to think or sound out a word.
+        if (event.error === "no-speech" || event.error === "aborted") return;
+
+        micStatus.textContent = "Keep reading at your own pace. I'll keep listening. 💛";
     };
 
     recognition.onend = () => {
-        isListening = false;
+        isRecognitionActive = false;
 
+        // Restart an individual browser session if it ends during a child's pause.
+        if (isListening && !userRequestedStop) {
+            clearTimeout(recognitionRestartTimer);
+            recognitionRestartTimer = setTimeout(() => {
+                if (!isListening || userRequestedStop || isPaused) return;
+                try {
+                    recognition.start();
+                } catch (error) {
+                    console.warn("Speech recognition restart was not accepted:", error);
+                }
+            }, 500);
+            return;
+        }
+
+        isListening = false;
+        clearTimeout(recognitionRestartTimer);
         micButton.classList.remove("is-listening");
         micButtonText.textContent = "Microphone";
+
+        if (!userRequestedStop) return;
+        userRequestedStop = false;
+        hasCompletedRecording = true;
 
         const expectedSentence = getExpectedSentence();
         const recognizedSentence = finalTranscript.trim();
@@ -404,62 +496,85 @@ if (!SpeechRecognition) {
         if (!recognizedSentence) {
             micStatus.textContent = "Ready when you are! 🌟";
             showRecognitionPopup("I couldn't hear that clearly. Let's try again! 😊");
+            micStatus.textContent += " You can tap the left or right edge to change pages.";
             return;
         }
 
-        const isCorrect = compareSentences(
-            expectedSentence,
-            recognizedSentence
-        );
+        const result = calculateReadingAccuracy(expectedSentence, recognizedSentence);
+        const accuracy = result.accuracy;
 
-        if (isCorrect) {
+        // A very short transcript may mean the microphone missed the recording.
+        if (result.recognizedCount < Math.max(1, Math.ceil(result.expectedCount * 0.3))) {
+            micStatus.textContent = "I may not have heard the whole sentence. 💛";
+            showRecognitionPopup("I might have missed some words. Let's try recording once more! 😊", recognizedSentence);
+            micStatus.textContent += " You can tap the left or right edge to change pages.";
+            return;
+        }
+
+        if (accuracy >= 80) {
             readingAttempts = 0;
             hideReadingHint();
-
             micStatus.textContent = "Ready for the next page? 🌟";
-            showRecognitionPopup("You did it! Great reading! 🌟", recognizedSentence);
-
+            showRecognitionPopup(`You did amazing! Great reading! 🌟 `, recognizedSentence);
+        } else if (accuracy >= 60) {
+            readingAttempts = 0;
+            hideReadingHint();
+            micStatus.textContent = "Wonderful effort! Ready for the next page? 💛";
+            showRecognitionPopup(`Great job! You read most of the words! 💛 `, recognizedSentence);
+        } else if (accuracy >= 40) {
+            readingAttempts++;
+            micStatus.textContent = "You're getting there! Let's practice together. 😊";
+            showRecognitionPopup(`You're getting there! Let's practice a few words together. 😊 `, recognizedSentence);
+            if (hintButton) hintButton.hidden = false;
         } else {
             readingAttempts++;
-
-            if (readingAttempts === 1) {
-                micStatus.textContent = "Keep going! 🌟";
-                showRecognitionPopup("Good try! Let's read it once more. 😊", recognizedSentence);
-
-            } else {
-                micStatus.textContent = "You can ask for a little help anytime. 💛";
-                showRecognitionPopup("No worries! Would you like a little help? 💛", recognizedSentence);
-
-                if (hintButton) {
-                    hintButton.hidden = false;
-                }
-            }
+            micStatus.textContent = "That's okay! I can help you read. 💛";
+            showRecognitionPopup(`That's okay! Let's read it together. 💛 `, recognizedSentence);
+            if (hintButton) hintButton.hidden = false;
         }
+
+        micStatus.textContent += " Tap the left or right edge of the reader to change pages.";
     };
 
     micButton.addEventListener("click", () => {
         if (isListening) {
-            recognition.stop();
+            userRequestedStop = true;
+            clearTimeout(recognitionRestartTimer);
+            micButtonText.textContent = "Finishing...";
+            micStatus.textContent = "Great! Let's check your reading. 🌟";
+
+            if (isRecognitionActive) {
+                recognition.stop();
+            } else {
+                recognition.onend();
+            }
             return;
         }
 
         if (isPaused) {
-            micStatus.textContent =
-                "Please resume reading first.";
+            micStatus.textContent = "Please resume reading first.";
             return;
         }
 
         finalTranscript = "";
+        userRequestedStop = false;
+        hasCompletedRecording = false;
+        isListening = true;
 
-        if (recognizedText) {
-            recognizedText.textContent = "Listening...";
-        }
+        if (recognizedText) recognizedText.textContent = "Listening...";
+
+        micButton.classList.add("is-listening");
+        micButtonText.textContent = "Stop Listening";
+        micStatus.textContent = "Read at your own pace. Tap Stop when you're finished. 🎤";
 
         try {
             recognition.start();
         } catch (error) {
-            micStatus.textContent =
-                "Please wait a moment and try again.";
+            isListening = false;
+            micButton.classList.remove("is-listening");
+            micButtonText.textContent = "Microphone";
+            micStatus.textContent = "Please wait a moment and try again.";
+            console.warn("Could not start speech recognition:", error);
         }
     });
 }
