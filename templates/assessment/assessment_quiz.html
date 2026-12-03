@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -10,6 +9,8 @@
 
     <link rel="stylesheet" href="{% static 'css/child_mode.css' %}">
     <link rel="stylesheet" href="{% static 'css/assessment_quiz.css' %}">
+
+    <script src="{% static 'js/assessment_quiz.js' %}" defer></script>
 </head>
 
 <body
@@ -40,7 +41,6 @@
     {% if questions %}
 
         <!-- PROGRESS BAR -->
-
         <div class="quiz-progress">
 
             <div class="quiz-progress-info">
@@ -61,10 +61,15 @@
         </div>
 
         <!-- QUIZ FORM -->
-
         <form method="POST" id="assessment-form">
 
             {% csrf_token %}
+
+            <input
+                type="hidden"
+                name="submission_token"
+                value="{{ submission_token }}"
+            >
 
             {% for question in questions %}
 
@@ -93,7 +98,22 @@
                                     value="{{ choice.id }}"
                                 >
 
-                                <span>{{ choice.choice_text }}</span>
+                                <div class="answer-option-content">
+
+                                    {% if choice.choice_image %}
+                                        <img
+                                            src="{{ choice.choice_image.url }}"
+                                            alt="{{ choice.choice_text }}"
+                                            class="answer-choice-image"
+                                            loading="lazy"
+                                        >
+                                    {% endif %}
+
+                                    <span>
+                                        {{ choice.choice_text }}
+                                    </span>
+
+                                </div>
 
                             </label>
 
@@ -106,7 +126,6 @@
             {% endfor %}
 
             <!-- NAVIGATION -->
-
             <div class="quiz-navigation">
 
                 <button
@@ -130,7 +149,7 @@
                     type="submit"
                     class="quiz-button quiz-submit"
                     id="submit-button"
-                    style="display: none;"
+                    hidden
                 >
                     Submit Answers ✓
                 </button>
@@ -138,16 +157,10 @@
             </div>
 
             <!-- VALIDATION MESSAGE -->
-
             <p
                 id="validation-message"
-                style="
-                    display: none;
-                    color: #D9534F;
-                    font-weight: 600;
-                    text-align: center;
-                    margin-top: 15px;
-                "
+                class="validation-message"
+                hidden
             >
                 Oops! Please choose an answer before continuing. 😊
             </p>
@@ -170,154 +183,6 @@
     {% endif %}
 
 </main>
-
-<!-- QUIZ NAVIGATION AND ANSWER VALIDATION -->
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    const questions = document.querySelectorAll(".quiz-card");
-
-    const previousButton = document.getElementById("previous-button");
-    const nextButton = document.getElementById("next-button");
-    const submitButton = document.getElementById("submit-button");
-
-    const questionCounter = document.getElementById("question-counter");
-    const progressFill = document.getElementById("progress-fill");
-
-    const validationMessage = document.getElementById("validation-message");
-
-    const assessmentForm = document.getElementById("assessment-form");
-
-    if (!questions.length) {
-        return;
-    }
-
-    let currentQuestion = 0;
-
-    const totalQuestions = questions.length;
-
-
-    // Check if the current question has an answer
-    function hasSelectedAnswer() {
-
-        const selectedAnswer = questions[currentQuestion]
-            .querySelector('input[type="radio"]:checked');
-
-        return selectedAnswer !== null;
-
-    }
-
-
-    // Display a question
-    function showQuestion(index) {
-
-        questions.forEach(function (question, questionIndex) {
-
-            question.classList.toggle(
-                "active",
-                questionIndex === index
-            );
-
-        });
-
-        currentQuestion = index;
-
-        // Update question counter
-        questionCounter.textContent =
-            `Question ${currentQuestion + 1} of ${totalQuestions}`;
-
-        // Update progress bar
-        const progress =
-            ((currentQuestion + 1) / totalQuestions) * 100;
-
-        progressFill.style.width = progress + "%";
-
-        // Previous button
-        previousButton.disabled = currentQuestion === 0;
-
-        // Show Next or Submit button
-        if (currentQuestion === totalQuestions - 1) {
-
-            nextButton.style.display = "none";
-            submitButton.style.display = "inline-block";
-
-        } else {
-
-            nextButton.style.display = "inline-block";
-            submitButton.style.display = "none";
-
-        }
-
-        // Hide validation message
-        validationMessage.style.display = "none";
-
-    }
-
-
-    // Previous question
-    previousButton.addEventListener("click", function () {
-
-        if (currentQuestion > 0) {
-
-            showQuestion(currentQuestion - 1);
-
-        }
-
-    });
-
-
-    // Next question with validation
-    nextButton.addEventListener("click", function () {
-
-        if (!hasSelectedAnswer()) {
-
-            validationMessage.style.display = "block";
-
-            return;
-
-        }
-
-        if (currentQuestion < totalQuestions - 1) {
-
-            showQuestion(currentQuestion + 1);
-
-        }
-
-    });
-
-
-    // Hide validation message when an answer is selected
-    assessmentForm.addEventListener("change", function (event) {
-
-        if (event.target.matches('input[type="radio"]')) {
-
-            validationMessage.style.display = "none";
-
-        }
-
-    });
-
-
-    // Submit assessment with validation
-    assessmentForm.addEventListener("submit", function (event) {
-
-        if (!hasSelectedAnswer()) {
-
-            event.preventDefault();
-
-            validationMessage.style.display = "block";
-
-        }
-
-    });
-
-
-    // Initialize quiz
-    showQuestion(0);
-
-});
-</script>
 
 </body>
 </html>
