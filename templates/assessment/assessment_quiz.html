@@ -1,0 +1,323 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ story.title }} | KiddieReady Assessment</title>
+
+    <link rel="stylesheet" href="{% static 'css/child_mode.css' %}">
+    <link rel="stylesheet" href="{% static 'css/assessment_quiz.css' %}">
+</head>
+
+<body
+    data-theme="{{ preferences.theme }}"
+    data-dark-mode="{{ preferences.dark_mode|yesno:'true,false' }}"
+    data-font="{{ preferences.font_family }}"
+    data-font-size="{{ preferences.font_size }}"
+>
+
+<header class="quiz-header">
+
+    <a href="{% url 'story_detail' story.id %}" class="quiz-back">
+        <span>←</span>
+        <span>Back</span>
+    </a>
+
+    <div class="quiz-header-title">
+        <h1>{{ story.title }}</h1>
+        <p>Let's see what you remember, {{ child.name }}! 🌟</p>
+    </div>
+
+    <div></div>
+
+</header>
+
+<main class="quiz-container">
+
+    {% if questions %}
+
+        <!-- PROGRESS BAR -->
+
+        <div class="quiz-progress">
+
+            <div class="quiz-progress-info">
+                <span id="question-counter">
+                    Question 1 of {{ questions|length }}
+                </span>
+
+                <span>🌟 Keep going!</span>
+            </div>
+
+            <div class="quiz-progress-track">
+                <div
+                    class="quiz-progress-fill"
+                    id="progress-fill"
+                ></div>
+            </div>
+
+        </div>
+
+        <!-- QUIZ FORM -->
+
+        <form method="POST" id="assessment-form">
+
+            {% csrf_token %}
+
+            {% for question in questions %}
+
+                <section
+                    class="quiz-card {% if forloop.first %}active{% endif %}"
+                    data-question="{{ forloop.counter }}"
+                >
+
+                    <span class="question-number">
+                        Question {{ forloop.counter }}
+                    </span>
+
+                    <h2 class="question-text">
+                        {{ question.question_text }}
+                    </h2>
+
+                    <div class="answer-choices">
+
+                        {% for choice in question.choices.all %}
+
+                            <label class="answer-option">
+
+                                <input
+                                    type="radio"
+                                    name="question_{{ question.id }}"
+                                    value="{{ choice.id }}"
+                                >
+
+                                <span>{{ choice.choice_text }}</span>
+
+                            </label>
+
+                        {% endfor %}
+
+                    </div>
+
+                </section>
+
+            {% endfor %}
+
+            <!-- NAVIGATION -->
+
+            <div class="quiz-navigation">
+
+                <button
+                    type="button"
+                    class="quiz-button quiz-previous"
+                    id="previous-button"
+                    disabled
+                >
+                    ← Previous
+                </button>
+
+                <button
+                    type="button"
+                    class="quiz-button quiz-next"
+                    id="next-button"
+                >
+                    Next →
+                </button>
+
+                <button
+                    type="submit"
+                    class="quiz-button quiz-submit"
+                    id="submit-button"
+                    style="display: none;"
+                >
+                    Submit Answers ✓
+                </button>
+
+            </div>
+
+            <!-- VALIDATION MESSAGE -->
+
+            <p
+                id="validation-message"
+                style="
+                    display: none;
+                    color: #D9534F;
+                    font-weight: 600;
+                    text-align: center;
+                    margin-top: 15px;
+                "
+            >
+                Oops! Please choose an answer before continuing. 😊
+            </p>
+
+        </form>
+
+    {% else %}
+
+        <section class="empty-quiz">
+
+            <h2>Oops! No questions yet. 📚</h2>
+
+            <p>
+                Please ask your parent or teacher to add
+                questions for this story.
+            </p>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+<!-- QUIZ NAVIGATION AND ANSWER VALIDATION -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const questions = document.querySelectorAll(".quiz-card");
+
+    const previousButton = document.getElementById("previous-button");
+    const nextButton = document.getElementById("next-button");
+    const submitButton = document.getElementById("submit-button");
+
+    const questionCounter = document.getElementById("question-counter");
+    const progressFill = document.getElementById("progress-fill");
+
+    const validationMessage = document.getElementById("validation-message");
+
+    const assessmentForm = document.getElementById("assessment-form");
+
+    if (!questions.length) {
+        return;
+    }
+
+    let currentQuestion = 0;
+
+    const totalQuestions = questions.length;
+
+
+    // Check if the current question has an answer
+    function hasSelectedAnswer() {
+
+        const selectedAnswer = questions[currentQuestion]
+            .querySelector('input[type="radio"]:checked');
+
+        return selectedAnswer !== null;
+
+    }
+
+
+    // Display a question
+    function showQuestion(index) {
+
+        questions.forEach(function (question, questionIndex) {
+
+            question.classList.toggle(
+                "active",
+                questionIndex === index
+            );
+
+        });
+
+        currentQuestion = index;
+
+        // Update question counter
+        questionCounter.textContent =
+            `Question ${currentQuestion + 1} of ${totalQuestions}`;
+
+        // Update progress bar
+        const progress =
+            ((currentQuestion + 1) / totalQuestions) * 100;
+
+        progressFill.style.width = progress + "%";
+
+        // Previous button
+        previousButton.disabled = currentQuestion === 0;
+
+        // Show Next or Submit button
+        if (currentQuestion === totalQuestions - 1) {
+
+            nextButton.style.display = "none";
+            submitButton.style.display = "inline-block";
+
+        } else {
+
+            nextButton.style.display = "inline-block";
+            submitButton.style.display = "none";
+
+        }
+
+        // Hide validation message
+        validationMessage.style.display = "none";
+
+    }
+
+
+    // Previous question
+    previousButton.addEventListener("click", function () {
+
+        if (currentQuestion > 0) {
+
+            showQuestion(currentQuestion - 1);
+
+        }
+
+    });
+
+
+    // Next question with validation
+    nextButton.addEventListener("click", function () {
+
+        if (!hasSelectedAnswer()) {
+
+            validationMessage.style.display = "block";
+
+            return;
+
+        }
+
+        if (currentQuestion < totalQuestions - 1) {
+
+            showQuestion(currentQuestion + 1);
+
+        }
+
+    });
+
+
+    // Hide validation message when an answer is selected
+    assessmentForm.addEventListener("change", function (event) {
+
+        if (event.target.matches('input[type="radio"]')) {
+
+            validationMessage.style.display = "none";
+
+        }
+
+    });
+
+
+    // Submit assessment with validation
+    assessmentForm.addEventListener("submit", function (event) {
+
+        if (!hasSelectedAnswer()) {
+
+            event.preventDefault();
+
+            validationMessage.style.display = "block";
+
+        }
+
+    });
+
+
+    // Initialize quiz
+    showQuestion(0);
+
+});
+</script>
+
+</body>
+</html>
