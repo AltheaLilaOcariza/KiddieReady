@@ -173,12 +173,55 @@ body {
     background: var(--soft-bg);
 }
 
+/* RADIO BUTTON */
+
 .answer-option input {
     width: 21px;
     height: 21px;
     flex-shrink: 0;
     accent-color: var(--primary-color);
     cursor: pointer;
+}
+
+/* ANSWER CONTENT */
+
+.answer-option-content {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+}
+
+.answer-option-content span {
+    line-height: 1.5;
+}
+
+/* PICTURE-BASED ANSWER CHOICES */
+
+.answer-choice-image {
+    display: block;
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+    object-fit: contain;
+    padding: 5px;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+/* VALIDATION MESSAGE */
+
+.validation-message {
+    margin-top: 15px;
+    color: #D9534F;
+    font-weight: 600;
+    text-align: center;
+}
+
+.validation-message[hidden],
+.quiz-button[hidden] {
+    display: none !important;
 }
 
 /* NAVIGATION BUTTONS */
@@ -275,6 +318,15 @@ body {
         min-height: 58px;
         padding: 12px;
         font-size: 15px;
+    }
+
+    .answer-option-content {
+        gap: 10px;
+    }
+
+    .answer-choice-image {
+        width: 75px;
+        height: 75px;
     }
 
     .quiz-navigation {

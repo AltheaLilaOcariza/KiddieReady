@@ -1,3 +1,4 @@
+import uuid
 from django.db import models
 from accounts.models import Child
 from stories.models import Story
@@ -20,7 +21,6 @@ class ComprehensionQuestion(models.Model):
     def __str__(self):
         return f'{self.story.title} - Question {self.question_number}'
 
-
 class AnswerChoice(models.Model):
     question = models.ForeignKey(
         ComprehensionQuestion,
@@ -40,8 +40,13 @@ class AnswerChoice(models.Model):
     def __str__(self):
         return self.choice_text
 
-
 class AssessmentAttempt(models.Model):
+    submission_token = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False
+    )
+
     child = models.ForeignKey(
         Child,
         on_delete=models.CASCADE,
@@ -63,10 +68,9 @@ class AssessmentAttempt(models.Model):
     def __str__(self):
         return f'{self.child.name} - {self.story.title}'
 
-
 class AssessmentAnswer(models.Model):
     attempt = models.ForeignKey(
-        AssessmentAttempt,
+        'AssessmentAttempt',
         on_delete=models.CASCADE,
         related_name='answers'
     )
