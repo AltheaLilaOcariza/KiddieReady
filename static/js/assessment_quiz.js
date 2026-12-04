@@ -133,4 +133,14 @@ document.addEventListener("DOMContentLoaded", function () {
     // Initialize the quiz.
     showQuestion(0);
 
+    // Restore the quiz button if the browser returns to this page.
+    window.addEventListener("pageshow", function () {
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Assessment";
+
+    });
+
 });
+
+
