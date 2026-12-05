@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     'accounts',
     'stories',
     'assessment',
+    'reading',
+    'progress',
 ]
 
 MIDDLEWARE = [
