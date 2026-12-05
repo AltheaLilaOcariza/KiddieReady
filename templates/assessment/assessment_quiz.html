@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -65,11 +66,21 @@
 
             {% csrf_token %}
 
+            <!-- Submission token -->
             <input
                 type="hidden"
                 name="submission_token"
                 value="{{ submission_token }}"
             >
+
+            <!-- Reading session connection -->
+            {% if reading_session %}
+                <input
+                    type="hidden"
+                    name="reading_session_id"
+                    value="{{ reading_session.id }}"
+                >
+            {% endif %}
 
             {% for question in questions %}
 

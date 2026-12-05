@@ -3,6 +3,7 @@ from django.db import models
 from accounts.models import Child
 from stories.models import Story
 
+
 class ComprehensionQuestion(models.Model):
     story = models.ForeignKey(
         Story,
@@ -20,6 +21,7 @@ class ComprehensionQuestion(models.Model):
 
     def __str__(self):
         return f'{self.story.title} - Question {self.question_number}'
+
 
 class AnswerChoice(models.Model):
     question = models.ForeignKey(
@@ -40,6 +42,7 @@ class AnswerChoice(models.Model):
     def __str__(self):
         return self.choice_text
 
+
 class AssessmentAttempt(models.Model):
     submission_token = models.UUIDField(
         default=uuid.uuid4,
@@ -59,6 +62,15 @@ class AssessmentAttempt(models.Model):
         related_name='assessment_attempts'
     )
 
+    # New: link an assessment to its reading session.
+    reading_session = models.ForeignKey(
+        'reading.ReadingSession',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='assessment_attempts'
+    )
+
     score = models.PositiveIntegerField(default=0)
     total_questions = models.PositiveIntegerField(default=0)
 
@@ -67,6 +79,7 @@ class AssessmentAttempt(models.Model):
 
     def __str__(self):
         return f'{self.child.name} - {self.story.title}'
+
 
 class AssessmentAnswer(models.Model):
     attempt = models.ForeignKey(

@@ -35,6 +35,7 @@ urlpatterns = [
     path("child/story/<int:story_id>/read/", story_views.story_reader,name="story_reader"),
     
     path("child/assessment/", include("assessment.urls")),
+    path("reading/", include("reading.urls")),
 ]
 
 if settings.DEBUG:

@@ -6,9 +6,17 @@ from django.shortcuts import (
 )
 
 from django.contrib.auth.decorators import login_required
+from django.db import models
+
 from .forms import StoryForm, StoryPageForm, StorySentenceForm
 from .models import Story, StoryPage, StorySentence
 from accounts.models import Child, ChildPreferences
+
+from reading.models import (
+    ReadingSession,
+    ReadingAttempt,
+    ReadingWordRecord,
+)
 
 
 @login_required
@@ -32,6 +40,7 @@ def add_book(request):
         'stories/book_form.html',
         {'form': form}
     )
+
 
 @login_required
 def edit_book(request, story_id):
@@ -74,6 +83,7 @@ def delete_book(request, story_id):
         'stories/book_confirm_delete.html',
         {'story': story}
     )
+
 
 # ==========================================
 # STORY PAGE MANAGEMENT
@@ -177,6 +187,7 @@ def delete_page(request, story_id, page_id):
             'page': page,
         }
     )
+
 
 # ==========================================
 # STORY SENTENCE MANAGEMENT
@@ -323,6 +334,11 @@ def delete_sentence(request, story_id, page_id, sentence_id):
         }
     )
 
+
+# ==========================================
+# CHILD DASHBOARD WITH READING PROGRESS
+# ==========================================
+
 @login_required
 def child_dashboard(request):
     selected_child_id = request.session.get("selected_child_id")
@@ -339,15 +355,52 @@ def child_dashboard(request):
         child=child
     )
 
-    # Retrieve the child's saved preferences.
-    preferences, created = ChildPreferences.objects.get_or_create(
+    # Retrieve published stories.
+    stories = Story.objects.filter(is_published=True)
+
+    # Retrieve only this child's reading sessions.
+    reading_sessions = ReadingSession.objects.filter(
         child=child
     )
 
-    stories = Story.objects.filter(is_published=True)
-    preferences, created = ChildPreferences.objects.get_or_create(
-        child=child
+    # Count completed reading sessions.
+    completed_stories = reading_sessions.filter(
+        is_completed=True
+    ).count()
+
+    # Count all reading sessions.
+    total_reading_sessions = reading_sessions.count()
+
+    # Retrieve reading attempts with saved accuracy.
+    reading_attempts = ReadingAttempt.objects.filter(
+        session__child=child,
+        accuracy__isnull=False
     )
+
+    # Calculate average reading accuracy.
+    average_accuracy = reading_attempts.aggregate(
+        average=models.Avg("accuracy")
+    )["average"]
+
+    if average_accuracy is not None:
+        average_accuracy = round(average_accuracy)
+    else:
+        average_accuracy = 0
+
+    # Retrieve this child's word records.
+    word_records = ReadingWordRecord.objects.filter(
+        attempt__session__child=child
+    )
+
+    # Count distinct difficult words.
+    difficult_words = word_records.filter(
+        was_difficult=True
+    ).values("word").distinct().count()
+
+    # Count distinct words that received assistance.
+    assisted_words = word_records.filter(
+        received_assistance=True
+    ).values("word").distinct().count()
 
     return render(
         request,
@@ -356,6 +409,13 @@ def child_dashboard(request):
             "child": child,
             "stories": stories,
             "preferences": preferences,
+
+            # Reading progress
+            "completed_stories": completed_stories,
+            "total_reading_sessions": total_reading_sessions,
+            "average_accuracy": average_accuracy,
+            "difficult_words": difficult_words,
+            "assisted_words": assisted_words,
         }
     )
 
@@ -383,6 +443,9 @@ def story_detail(request, story_id):
         is_published=True
     )
 
+    # Retrieve the reading session ID passed from the reader.
+    reading_session_id = request.GET.get("reading_session_id")
+
     return render(
         request,
         "stories/story_detail.html",
@@ -390,6 +453,7 @@ def story_detail(request, story_id):
             "story": story,
             "child": child,
             "preferences": preferences,
+            "reading_session_id": reading_session_id,
         }
     )
 

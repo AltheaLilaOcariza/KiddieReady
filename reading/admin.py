@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import ReadingSession, ReadingAttempt
+from .models import ReadingSession, ReadingAttempt, ReadingWordRecord
 
 
 @admin.register(ReadingSession)
@@ -54,4 +54,35 @@ class ReadingAttemptAdmin(admin.ModelAdmin):
 
     readonly_fields = (
         'started_at',
+    )
+
+
+@admin.register(ReadingWordRecord)
+class ReadingWordRecordAdmin(admin.ModelAdmin):
+    list_display = (
+        'id',
+        'attempt',
+        'word',
+        'was_difficult',
+        'received_assistance',
+        'self_corrected',
+        'attempt_count',
+        'created_at',
+    )
+
+    list_filter = (
+        'was_difficult',
+        'received_assistance',
+        'self_corrected',
+        'created_at',
+    )
+
+    search_fields = (
+        'word',
+        'attempt__session__child__name',
+        'attempt__session__story__title',
+    )
+
+    readonly_fields = (
+        'created_at',
     )
