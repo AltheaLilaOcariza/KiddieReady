@@ -1,4 +1,3 @@
-
 {% load static %}
 
 <!DOCTYPE html>
@@ -9,7 +8,7 @@
 
     <title>KiddieReady | Child Dashboard</title>
 
-        <link rel="stylesheet" href="{% static 'css/child_mode.css' %}">
+    <link rel="stylesheet" href="{% static 'css/child_mode.css' %}">
     <link rel="stylesheet" href="{% static 'stories/css/child_dashboard.css' %}">
 </head>
 
@@ -73,6 +72,61 @@
                         <strong>{{ child.level }}</strong>
                     </div>
                 </div>
+            </div>
+
+        </section>
+
+
+        <!-- READING PROGRESS -->
+        <section class="progress-section">
+
+            <div class="section-heading">
+                <h2>🌟 My Reading Progress</h2>
+                <p>Look how much you've learned!</p>
+            </div>
+
+            <div class="progress-grid">
+
+                <div class="progress-card">
+                    <span class="progress-icon">📚</span>
+                    <h3>{{ completed_stories }}</h3>
+                    <p>Stories Completed</p>
+                </div>
+
+                <div class="progress-card">
+                    <span class="progress-icon">📖</span>
+                    <h3>{{ total_reading_sessions }}</h3>
+                    <p>Reading Sessions</p>
+                </div>
+
+                <div class="progress-card">
+                    <span class="progress-icon">🎯</span>
+                    <h3>{{ average_accuracy }}%</h3>
+                    <p>Average Accuracy</p>
+                </div>
+
+                <div class="progress-card">
+                    <span class="progress-icon">💡</span>
+                    <h3>{{ difficult_words }}</h3>
+                    <p>Difficult Words Practiced</p>
+                </div>
+
+                <div class="progress-card">
+                    <span class="progress-icon">🤝</span>
+                    <h3>{{ assisted_words }}</h3>
+                    <p>Words With Assistance</p>
+                </div>
+
+            </div>
+
+            <!-- PARENT READING REPORT LINK -->
+            <div class="report-link-container">
+                <a
+                    href="{% url 'parent_access' %}?next=reading_report"
+                    class="report-link"
+                >
+                    📊 View Full Reading Report
+                </a>
             </div>
 
         </section>

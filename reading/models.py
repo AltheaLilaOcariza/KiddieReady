@@ -64,4 +64,27 @@ class ReadingAttempt(models.Model):
             f'{self.session.story.title} - '
             f'Attempt {self.pk}'
         )
+        
+        
+class ReadingWordRecord(models.Model):
 
+    attempt = models.ForeignKey(
+        ReadingAttempt,
+        on_delete=models.CASCADE,
+        related_name='word_records'
+    )
+
+    word = models.CharField(max_length=100)
+
+    was_difficult = models.BooleanField(default=False)
+
+    received_assistance = models.BooleanField(default=False)
+
+    self_corrected = models.BooleanField(default=False)
+
+    attempt_count = models.PositiveIntegerField(default=1)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.word} - {self.attempt.session.child.name}'

@@ -1,4 +1,3 @@
-
 /* =========================================
    KIDDIE READY - CHILD DASHBOARD
 ========================================= */
@@ -235,7 +234,6 @@ body {
     min-height: 42px;
 }
 
-
 /* START BUTTON */
 
 .start-button {
@@ -269,7 +267,6 @@ body {
     transform: translateY(2px);
     box-shadow: 0 2px 0 #E88BA8;
 }
-
 
 /* EMPTY STORY MESSAGE */
 
@@ -467,6 +464,7 @@ body[data-dark-mode="true"] .dashboard-message {
 ========================================= */
 
 /* SMALL */
+
 body[data-font-size="small"] .welcome-information h1 {
     font-size: 24px;
 }
@@ -492,6 +490,7 @@ body[data-font-size="small"] .start-button {
 }
 
 /* MEDIUM */
+
 body[data-font-size="medium"] .welcome-information h1 {
     font-size: 30px;
 }
@@ -511,6 +510,7 @@ body[data-font-size="medium"] .story-information h3 {
 }
 
 /* LARGE */
+
 body[data-font-size="large"] .welcome-information h1 {
     font-size: 36px;
 }
@@ -537,4 +537,149 @@ body[data-font-size="large"] .start-button {
 
 body[data-font-size="large"] .difficulty {
     font-size: 13px;
+}
+
+/* =========================================
+   READING PROGRESS SECTION
+========================================= */
+
+.progress-section {
+    margin-top: 45px;
+}
+
+.progress-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.progress-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 25px 15px;
+    background: var(--card-bg);
+    border-radius: 22px;
+    box-shadow: 0 5px 15px rgba(190, 120, 150, 0.12);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.progress-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 22px rgba(190, 120, 150, 0.18);
+}
+
+.progress-icon {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.progress-card h3 {
+    color: var(--primary-color);
+    font-size: 30px;
+    margin-bottom: 7px;
+}
+
+.progress-card p {
+    color: var(--muted-color);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* PROGRESS RESPONSIVE DESIGN */
+
+@media (max-width: 850px) {
+    .progress-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .progress-section {
+        margin-top: 30px;
+    }
+
+    .progress-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .progress-card {
+        padding: 20px 10px;
+    }
+
+    .progress-icon {
+        font-size: 32px;
+    }
+
+    .progress-card h3 {
+        font-size: 25px;
+    }
+
+    .progress-card p {
+        font-size: 11px;
+    }
+}
+
+/* PROGRESS FONT SIZE SETTINGS */
+
+body[data-font-size="small"] .progress-card p {
+    font-size: 11px;
+}
+
+body[data-font-size="large"] .progress-card h3 {
+    font-size: 36px;
+}
+
+body[data-font-size="large"] .progress-card p {
+    font-size: 16px;
+}
+
+/* =========================================
+   READING REPORT LINK
+========================================= */
+
+.report-link-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+}
+
+.report-link {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 13px 28px;
+    border-radius: 25px;
+    background: var(--accent-color);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    box-shadow: 0 4px 0 var(--primary-color);
+    transition: 0.2s ease;
+}
+
+.report-link:hover {
+    background: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--primary-color);
+}
+
+.report-link:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--primary-color);
+}
+
+/* REPORT LINK RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+    .report-link {
+        width: 100%;
+        padding: 13px 15px;
+        font-size: 13px;
+        text-align: center;
+    }
 }

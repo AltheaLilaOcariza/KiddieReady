@@ -171,6 +171,12 @@ def select_child(request, child_id):
 
 @login_required
 def parent_access(request):
+
+    next_page = request.GET.get("next", "")
+
+    if next_page != "reading_report":
+        next_page = ""
+
     if request.method == "POST":
         parent_pin = request.POST.get("parent_pin", "")
 
@@ -180,6 +186,10 @@ def parent_access(request):
 
         if security and check_password(parent_pin, security.pin):
             request.session["parent_mode_unlocked"] = True
+
+            if next_page == "reading_report":
+                return redirect("reading_report")
+
             return redirect("child_profiles")
 
         messages.error(request, "Incorrect Parent PIN. Please try again.")

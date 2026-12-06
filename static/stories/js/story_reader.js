@@ -1,5 +1,3 @@
-
-
 document.addEventListener("DOMContentLoaded", () => {
     const reader = document.getElementById("storyReader");
 
@@ -66,6 +64,355 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const totalPages = storyPages.length;
 
+    // =====================================
+    // DAY 10 - READING SESSION CONNECTION
+    // =====================================
+
+    let readingSessionId = null;
+    let readingSessionPromise = null;
+    let attemptSaved = false;
+    let readingSessionCompleted = false;
+
+    // Remember the latest saved attempt for each story page.
+    const latestAttemptIdsByPage = new Map();
+
+    // Remember attempts that are currently being saved.
+    const attemptSavePromisesByPage = new Map();
+
+    // Create a reading session only once.
+    async function startReadingSession() {
+
+        if (readingSessionId) {
+            return true;
+        }
+
+        // If a request is already running, wait for it.
+        if (readingSessionPromise) {
+            return readingSessionPromise;
+        }
+
+        readingSessionPromise = (async () => {
+
+            const startUrl = reader.dataset.startUrl;
+            const csrfToken = document.querySelector(
+                "#readingSessionForm [name=csrfmiddlewaretoken]"
+            )?.value;
+
+            try {
+                const response = await fetch(startUrl, {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": csrfToken,
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "same-origin"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Could not create reading session.");
+                }
+
+                const data = await response.json();
+
+                readingSessionId = data.session_id;
+
+                console.log(
+                    "Reading session created:",
+                    readingSessionId
+                );
+
+                return true;
+
+            } catch (error) {
+                console.error("Reading session error:", error);
+
+                micStatus.textContent =
+                    "Unable to start your reading session. Please try again. 💛";
+
+                return false;
+
+            } finally {
+                readingSessionPromise = null;
+            }
+
+        })();
+
+        return readingSessionPromise;
+    }
+
+    // Save one completed reading attempt.
+    async function saveReadingAttempt(
+        expectedSentence,
+        recognizedSentence,
+        accuracy,
+        pageIndex = currentPage
+    ) {
+
+        const currentStoryPage = storyPages[pageIndex];
+        const pageId = currentStoryPage?.dataset.pageId;
+        const pageKey = String(pageId || pageIndex);
+
+        if (attemptSaved) {
+            return attemptSavePromisesByPage.get(pageKey) || null;
+        }
+
+        if (!readingSessionId) {
+            console.error("Cannot save attempt: no reading session exists.");
+            return null;
+        }
+
+        const attemptUrl = reader.dataset.attemptUrl;
+
+        const csrfToken = document.querySelector(
+            "#readingSessionForm [name=csrfmiddlewaretoken]"
+        )?.value;
+
+        // Prevent assistance from being attached to an older attempt.
+        latestAttemptIdsByPage.delete(pageKey);
+
+        attemptSaved = true;
+
+        const savePromise = (async () => {
+
+            try {
+                const response = await fetch(attemptUrl, {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": csrfToken,
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "same-origin",
+                    body: JSON.stringify({
+                        session_id: readingSessionId,
+                        page_id: pageId ? Number(pageId) : null,
+                        expected_text: expectedSentence,
+                        recognized_text: recognizedSentence,
+                        accuracy: accuracy
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Could not save reading attempt."
+                    );
+                }
+
+                // Store the attempt ID so assistance can use it.
+                latestAttemptIdsByPage.set(
+                    pageKey,
+                    data.attempt_id
+                );
+
+                console.log(
+                    "Reading attempt saved:",
+                    data.attempt_id
+                );
+
+                return data.attempt_id;
+
+            } catch (error) {
+                attemptSaved = false;
+
+                console.error("Reading attempt saving error:", error);
+
+                micStatus.textContent =
+                    "Your reading was recorded, but saving failed. Please try again.";
+
+                return null;
+            }
+
+        })();
+
+        // Keep the promise so assistance can wait for the attempt to save.
+        attemptSavePromisesByPage.set(pageKey, savePromise);
+
+        return savePromise;
+    }
+
+    // =====================================
+    // DAY 10 - COMPLETE READING SESSION
+    // =====================================
+
+    async function saveAttemptAndCompleteIfFinal(
+        expectedSentence,
+        recognizedSentence,
+        accuracy,
+        pageIndex
+    ) {
+
+        // Do not complete the session more than once.
+        if (readingSessionCompleted) {
+            return;
+        }
+
+        // Save the reading attempt first.
+        const attemptId = await saveReadingAttempt(
+            expectedSentence,
+            recognizedSentence,
+            accuracy,
+            pageIndex
+        );
+
+        // Do not complete the session if saving failed.
+        if (!attemptId) {
+            return;
+        }
+
+        // Only the final story page can complete the session.
+        if (pageIndex !== totalPages - 1) {
+            return;
+        }
+
+        const finalPageId = storyPages[pageIndex]?.dataset.pageId;
+
+        if (!finalPageId) {
+            console.error("Cannot complete session: final page ID is missing.");
+            return;
+        }
+
+        const completeUrl = reader.dataset.completeUrl;
+
+        const csrfToken = document.querySelector(
+            "#readingSessionForm [name=csrfmiddlewaretoken]"
+        )?.value;
+
+        try {
+
+            const response = await fetch(completeUrl, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": csrfToken,
+                    "Content-Type": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    session_id: readingSessionId,
+                    page_id: Number(finalPageId)
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Could not complete reading session."
+                );
+            }
+
+            readingSessionCompleted = true;
+
+            console.log(
+                "Reading session completed:",
+                readingSessionId
+            );
+
+            micStatus.textContent =
+                "You finished the whole story! Amazing work! 🌟";
+
+            showRecognitionPopup(
+                "Hooray! You finished the story! Great reading! 🎉"
+            );
+
+        } catch (error) {
+
+            console.error("Reading session completion error:", error);
+
+            micStatus.textContent =
+                "Your reading was saved, but we couldn't finish the session. Please try again. 💛";
+        }
+    }
+
+    // =====================================
+    // DAY 10 - SAVE READING ASSISTANCE
+    // =====================================
+
+    async function saveReadingAssistance(
+        word,
+        pageId,
+        wordElement
+    ) {
+
+        // Prevent duplicate requests from the same word button.
+        if (
+            wordElement.dataset.assistanceSaved === "true" ||
+            wordElement.dataset.assistanceSaving === "true"
+        ) {
+            return;
+        }
+
+        const pageKey = String(pageId || currentPage);
+
+        wordElement.dataset.assistanceSaving = "true";
+
+        const assistanceUrl = reader.dataset.assistanceUrl;
+
+        const csrfToken = document.querySelector(
+            "#readingSessionForm [name=csrfmiddlewaretoken]"
+        )?.value;
+
+        try {
+
+            // Wait if the reading attempt is still being saved.
+            const pendingSave = attemptSavePromisesByPage.get(pageKey);
+
+            if (pendingSave) {
+                await pendingSave;
+            }
+
+            // Get the saved attempt ID for this page.
+            const attemptId = latestAttemptIdsByPage.get(pageKey);
+
+            if (!attemptId) {
+                throw new Error(
+                    "No saved reading attempt was found for this page."
+                );
+            }
+
+            const response = await fetch(assistanceUrl, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": csrfToken,
+                    "Content-Type": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    attempt_id: attemptId,
+                    word: word
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Could not save reading assistance."
+                );
+            }
+
+            wordElement.dataset.assistanceSaved = "true";
+
+            console.log(
+                "Reading assistance saved:",
+                data.word,
+                "Attempt:",
+                attemptId
+            );
+
+        } catch (error) {
+
+            console.error("Reading assistance saving error:", error);
+
+            showRecognitionPopup(
+                "I couldn't save that help just now. Please try again. 💛"
+            );
+
+        } finally {
+            delete wordElement.dataset.assistanceSaving;
+        }
+    }
+
     // Scroll the reader into view when the page opens.
     function centerReader() {
         reader.scrollIntoView({
@@ -84,7 +431,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         currentPage = index;
         hasCompletedRecording = false;
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
+
         if (recognitionPopup) recognitionPopup.hidden = true;
 
         // Reset reading assistance for the new page.
@@ -137,6 +488,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // After the child finishes recording, tapping the reader's side edges
     // navigates backward (left) or forward (right).
     const readerCard = reader.querySelector(".reader-card");
+
     if (readerCard) {
         readerCard.addEventListener("click", event => {
             if (!hasCompletedRecording || isPaused) return;
@@ -187,21 +539,25 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         window.speechSynthesis.cancel();
+
         const utterance = new SpeechSynthesisUtterance(text.trim());
         utterance.lang = "en-US";
         utterance.rate = 0.85;
+
         window.speechSynthesis.speak(utterance);
     }
 
     document.querySelectorAll(".sentence-row").forEach(row => {
         const sentence = row.querySelector(".story-sentence");
         const speakButton = row.querySelector(".sentence-speak-button");
+
         if (!sentence) return;
 
         function highlightSentence() {
             document.querySelectorAll(".story-sentence").forEach(item => {
                 item.classList.remove("highlighted");
             });
+
             sentence.classList.add("highlighted");
         }
 
@@ -227,358 +583,553 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    
-/* =====================================
-   DAY 6 - AI SPEECH RECOGNITION
-===================================== */
+    /* =====================================
+       DAY 6 - AI SPEECH RECOGNITION
+    ===================================== */
 
-const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
 
-const recognizedText = document.getElementById("recognizedText");
+    const recognizedText = document.getElementById("recognizedText");
 
-let recognition = null;
-let isListening = false;
-let userRequestedStop = false;
-let isRecognitionActive = false;
-let recognitionRestartTimer = null;
-let finalTranscript = "";
+    let recognition = null;
+    let isListening = false;
+    let userRequestedStop = false;
+    let isRecognitionActive = false;
+    let recognitionRestartTimer = null;
+    let finalTranscript = "";
 
-/* =====================================
-   DAY 7 - READING FEEDBACK
-===================================== */
+    /* =====================================
+       DAY 7 - READING FEEDBACK
+    ===================================== */
 
-// Get the sentence the child is currently reading.
-function getExpectedSentence() {
-    const currentSentencePage = sentencePages[currentPage];
+    // Get the sentence the child is currently reading.
+    function getExpectedSentence() {
+        const currentSentencePage = sentencePages[currentPage];
 
-    if (!currentSentencePage) {
-        return "";
-    }
-
-    const sentences = currentSentencePage.querySelectorAll(
-        ".story-sentence"
-    );
-
-    return [...sentences]
-        .map(sentence => sentence.textContent.trim())
-        .join(" ");
-}
-
-// Make both sentences easier to compare.
-function normalizeText(text) {
-    return text
-        .toLowerCase()
-        .replace(/[.,!?;:'"“”‘’]/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-}
-
-// Compare expected and recognized words while allowing small recognition errors.
-function calculateReadingAccuracy(expected, recognized) {
-    const expectedWords = normalizeText(expected).split(" ").filter(Boolean);
-    const recognizedWords = normalizeText(recognized).split(" ").filter(Boolean);
-
-    if (!expectedWords.length || !recognizedWords.length) {
-        return { accuracy: 0, expectedCount: expectedWords.length, recognizedCount: recognizedWords.length };
-    }
-
-    const distance = Array.from(
-        { length: expectedWords.length + 1 },
-        () => Array(recognizedWords.length + 1).fill(0)
-    );
-
-    for (let i = 0; i <= expectedWords.length; i++) distance[i][0] = i;
-    for (let j = 0; j <= recognizedWords.length; j++) distance[0][j] = j;
-
-    for (let i = 1; i <= expectedWords.length; i++) {
-        for (let j = 1; j <= recognizedWords.length; j++) {
-            const cost = expectedWords[i - 1] === recognizedWords[j - 1] ? 0 : 1;
-            distance[i][j] = Math.min(
-                distance[i - 1][j] + 1,
-                distance[i][j - 1] + 1,
-                distance[i - 1][j - 1] + cost
-            );
+        if (!currentSentencePage) {
+            return "";
         }
+
+        const sentences = currentSentencePage.querySelectorAll(
+            ".story-sentence"
+        );
+
+        return [...sentences]
+            .map(sentence => sentence.textContent.trim())
+            .join(" ");
     }
 
-    const edits = distance[expectedWords.length][recognizedWords.length];
-    const accuracy = Math.max(0, Math.round(
-        ((expectedWords.length - edits) / expectedWords.length) * 100
-    ));
-
-    return { accuracy, expectedCount: expectedWords.length, recognizedCount: recognizedWords.length };
-}
-
-// =======================================================
-
-/* =====================================
-   DAY 8 - GENTLE READING ASSISTANCE
-===================================== */
-
-const hintButton = document.getElementById("showReadingHint");
-const readingHint = document.getElementById("readingHint");
-
-let readingAttempts = 0;
-let isHintOpen = false;
-
-function hideReadingHint() {
-    isHintOpen = false;
-    if (hintButton) {
-        hintButton.hidden = true;
-        hintButton.textContent = "💛 Help me read";
-        hintButton.setAttribute("aria-expanded", "false");
-    }
-    if (sentenceDisplay) sentenceDisplay.hidden = false;
-    if (readingHint) {
-        readingHint.hidden = true;
-        readingHint.textContent = "";
-    }
-}
-
-function showReadingHint() {
-    const expectedSentence = getExpectedSentence();
-
-    if (!readingHint || !expectedSentence) {
-        return;
+    // Make both sentences easier to compare.
+    function normalizeText(text) {
+        return text
+            .toLowerCase()
+            .replace(/[.,!?;:'"“”‘’]/g, "")
+            .replace(/\s+/g, " ")
+            .trim();
     }
 
-    // Clear any previous hint.
-    readingHint.textContent = "";
+    // Compare expected and recognized words while allowing small recognition errors.
+    function calculateReadingAccuracy(expected, recognized) {
+        const expectedWords = normalizeText(expected).split(" ").filter(Boolean);
+        const recognizedWords = normalizeText(recognized).split(" ").filter(Boolean);
 
-    const message = document.createElement("p");
-    message.textContent = "Let's read it together:";
-    readingHint.appendChild(message);
+        if (!expectedWords.length || !recognizedWords.length) {
+            return {
+                accuracy: 0,
+                expectedCount: expectedWords.length,
+                recognizedCount: recognizedWords.length
+            };
+        }
 
-    // Display the sentence one word at a time.
-    const wordContainer = document.createElement("div");
-    wordContainer.className = "hint-words";
+        const distance = Array.from(
+            { length: expectedWords.length + 1 },
+            () => Array(recognizedWords.length + 1).fill(0)
+        );
 
-    const words = expectedSentence.split(/\s+/);
+        for (let i = 0; i <= expectedWords.length; i++) {
+            distance[i][0] = i;
+        }
 
-    words.forEach(word => {
-        // Use a real button so each word works with touch, mouse,
-        // and keyboard (Enter/Space) for accessible text-to-speech.
-        const wordElement = document.createElement("button");
-        wordElement.type = "button";
-        wordElement.className = "hint-word";
-        wordElement.textContent = word;
-        wordElement.setAttribute("aria-label", `Hear the word ${word}`);
+        for (let j = 0; j <= recognizedWords.length; j++) {
+            distance[0][j] = j;
+        }
 
-        wordElement.addEventListener("click", () => {
-            speakSentence(wordElement.textContent);
-        });
+        for (let i = 1; i <= expectedWords.length; i++) {
+            for (let j = 1; j <= recognizedWords.length; j++) {
+                const cost =
+                    expectedWords[i - 1] === recognizedWords[j - 1] ? 0 : 1;
 
-        wordContainer.appendChild(wordElement);
-    });
+                distance[i][j] = Math.min(
+                    distance[i - 1][j] + 1,
+                    distance[i][j - 1] + 1,
+                    distance[i - 1][j - 1] + cost
+                );
+            }
+        }
 
-    readingHint.appendChild(wordContainer);
+        const edits = distance[expectedWords.length][recognizedWords.length];
 
-    // Assistance takes the sentence page's place in the reading area.
-    if (sentenceDisplay) sentenceDisplay.hidden = true;
-    readingHint.hidden = false;
-    isHintOpen = true;
-    if (hintButton) {
-        hintButton.textContent = "← Back to sentence";
-        hintButton.setAttribute("aria-expanded", "true");
+        const accuracy = Math.max(0, Math.round(
+            ((expectedWords.length - edits) / expectedWords.length) * 100
+        ));
+
+        return {
+            accuracy,
+            expectedCount: expectedWords.length,
+            recognizedCount: recognizedWords.length
+        };
     }
-}
 
-if (hintButton) {
-    hintButton.addEventListener("click", () => {
-        if (isHintOpen) {
-            isHintOpen = false;
-            if (sentenceDisplay) sentenceDisplay.hidden = false;
-            if (readingHint) readingHint.hidden = true;
+    /* =====================================
+       DAY 8 - GENTLE READING ASSISTANCE
+    ===================================== */
+
+    const hintButton = document.getElementById("showReadingHint");
+    const readingHint = document.getElementById("readingHint");
+
+    let readingAttempts = 0;
+    let isHintOpen = false;
+
+    function hideReadingHint() {
+        isHintOpen = false;
+
+        if (hintButton) {
+            hintButton.hidden = true;
             hintButton.textContent = "💛 Help me read";
             hintButton.setAttribute("aria-expanded", "false");
-        } else {
-            showReadingHint();
         }
-    });
-}
-//=======================================================
 
-if (!SpeechRecognition) {
-    micButton.disabled = true;
-    micButtonText.textContent = "Not Supported";
+        if (sentenceDisplay) {
+            sentenceDisplay.hidden = false;
+        }
 
-    micStatus.textContent =
-        "Speech recognition is not supported in this browser.";
-} else {
-    recognition = new SpeechRecognition();
+        if (readingHint) {
+            readingHint.hidden = true;
+            readingHint.textContent = "";
+        }
+    }
 
-    recognition.lang = "en-US";
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.maxAlternatives = 1;
+    function showReadingHint() {
+        const expectedSentence = getExpectedSentence();
 
-    recognition.onstart = () => {
-        isRecognitionActive = true;
-        isListening = true;
+        if (!readingHint || !expectedSentence) {
+            return;
+        }
 
-        micButton.classList.add("is-listening");
-        micButtonText.textContent = "Stop Listening";
+        // Clear any previous hint.
+        readingHint.textContent = "";
+
+        const message = document.createElement("p");
+        message.textContent = "Let's read it together:";
+        readingHint.appendChild(message);
+
+        // Display the sentence one word at a time.
+        const wordContainer = document.createElement("div");
+        wordContainer.className = "hint-words";
+
+        const words = expectedSentence.split(/\s+/);
+
+        words.forEach(word => {
+            const wordElement = document.createElement("button");
+            wordElement.type = "button";
+            wordElement.className = "hint-word";
+            wordElement.textContent = word;
+            wordElement.setAttribute("aria-label", `Hear the word ${word}`);
+
+            wordElement.addEventListener("click", () => {
+
+                // Keep the original word pronunciation feature.
+                speakSentence(wordElement.textContent);
+
+                // Also save the assistance for this reading attempt.
+                const pageId = storyPages[currentPage]?.dataset.pageId;
+
+                saveReadingAssistance(
+                    wordElement.textContent,
+                    pageId,
+                    wordElement
+                );
+            });
+
+            wordContainer.appendChild(wordElement);
+        });
+
+        readingHint.appendChild(wordContainer);
+
+        // Assistance takes the sentence page's place in the reading area.
+        if (sentenceDisplay) sentenceDisplay.hidden = true;
+
+        readingHint.hidden = false;
+        isHintOpen = true;
+
+        if (hintButton) {
+            hintButton.textContent = "← Back to sentence";
+            hintButton.setAttribute("aria-expanded", "true");
+        }
+    }
+
+    if (hintButton) {
+        hintButton.addEventListener("click", () => {
+            if (isHintOpen) {
+                isHintOpen = false;
+
+                if (sentenceDisplay) {
+                    sentenceDisplay.hidden = false;
+                }
+
+                if (readingHint) {
+                    readingHint.hidden = true;
+                }
+
+                hintButton.textContent = "💛 Help me read";
+                hintButton.setAttribute("aria-expanded", "false");
+
+            } else {
+                showReadingHint();
+            }
+        });
+    }
+
+    //=======================================================
+
+    if (!SpeechRecognition) {
+        micButton.disabled = true;
+        micButtonText.textContent = "Not Supported";
 
         micStatus.textContent =
-            "I'm listening. Read the sentence! 🎤";
-    };
+            "Speech recognition is not supported in this browser.";
 
-    recognition.onresult = event => {
-        let interimTranscript = "";
+    } else {
+        recognition = new SpeechRecognition();
 
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-            const transcript = event.results[i][0].transcript;
+        recognition.lang = "en-US";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
 
-            if (event.results[i].isFinal) {
-                finalTranscript += transcript + " ";
-            } else {
-                interimTranscript += transcript;
-            }
-        }
+        recognition.onstart = () => {
+            isRecognitionActive = true;
+            isListening = true;
 
-        if (recognizedText) {
-            recognizedText.textContent =
-                (finalTranscript + interimTranscript).trim();
-        }
-    };
+            micButton.classList.add("is-listening");
+            micButtonText.textContent = "Stop Listening";
 
-    recognition.onerror = event => {
-        console.error("Speech recognition error:", event.error);
+            micStatus.textContent =
+                "I'm listening. Read the sentence! 🎤";
+        };
 
-        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-            isListening = false;
-            userRequestedStop = false;
-            clearTimeout(recognitionRestartTimer);
-            micButton.classList.remove("is-listening");
-            micButtonText.textContent = "Microphone";
-            micStatus.textContent = "Please allow microphone access.";
-            showRecognitionPopup("Please allow microphone access.");
-            return;
-        }
+        recognition.onresult = event => {
+            let interimTranscript = "";
 
-        // Silence is normal while a child pauses to think or sound out a word.
-        if (event.error === "no-speech" || event.error === "aborted") return;
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const transcript = event.results[i][0].transcript;
 
-        micStatus.textContent = "Keep reading at your own pace. I'll keep listening. 💛";
-    };
-
-    recognition.onend = () => {
-        isRecognitionActive = false;
-
-        // Restart an individual browser session if it ends during a child's pause.
-        if (isListening && !userRequestedStop) {
-            clearTimeout(recognitionRestartTimer);
-            recognitionRestartTimer = setTimeout(() => {
-                if (!isListening || userRequestedStop || isPaused) return;
-                try {
-                    recognition.start();
-                } catch (error) {
-                    console.warn("Speech recognition restart was not accepted:", error);
+                if (event.results[i].isFinal) {
+                    finalTranscript += transcript + " ";
+                } else {
+                    interimTranscript += transcript;
                 }
-            }, 500);
-            return;
-        }
-
-        isListening = false;
-        clearTimeout(recognitionRestartTimer);
-        micButton.classList.remove("is-listening");
-        micButtonText.textContent = "Microphone";
-
-        if (!userRequestedStop) return;
-        userRequestedStop = false;
-        hasCompletedRecording = true;
-
-        const expectedSentence = getExpectedSentence();
-        const recognizedSentence = finalTranscript.trim();
-
-        if (!recognizedSentence) {
-            micStatus.textContent = "Ready when you are! 🌟";
-            showRecognitionPopup("I couldn't hear that clearly. Let's try again! 😊");
-            micStatus.textContent += " You can tap the left or right edge to change pages.";
-            return;
-        }
-
-        const result = calculateReadingAccuracy(expectedSentence, recognizedSentence);
-        const accuracy = result.accuracy;
-
-        // A very short transcript may mean the microphone missed the recording.
-        if (result.recognizedCount < Math.max(1, Math.ceil(result.expectedCount * 0.3))) {
-            micStatus.textContent = "I may not have heard the whole sentence. 💛";
-            showRecognitionPopup("I might have missed some words. Let's try recording once more! 😊", recognizedSentence);
-            micStatus.textContent += " You can tap the left or right edge to change pages.";
-            return;
-        }
-
-        if (accuracy >= 80) {
-            readingAttempts = 0;
-            hideReadingHint();
-            micStatus.textContent = "Ready for the next page? 🌟";
-            showRecognitionPopup(`You did amazing! Great reading! 🌟 `, recognizedSentence);
-        } else if (accuracy >= 60) {
-            readingAttempts = 0;
-            hideReadingHint();
-            micStatus.textContent = "Wonderful effort! Ready for the next page? 💛";
-            showRecognitionPopup(`Great job! You read most of the words! 💛 `, recognizedSentence);
-        } else if (accuracy >= 40) {
-            readingAttempts++;
-            micStatus.textContent = "You're getting there! Let's practice together. 😊";
-            showRecognitionPopup(`You're getting there! Let's practice a few words together. 😊 `, recognizedSentence);
-            if (hintButton) hintButton.hidden = false;
-        } else {
-            readingAttempts++;
-            micStatus.textContent = "That's okay! I can help you read. 💛";
-            showRecognitionPopup(`That's okay! Let's read it together. 💛 `, recognizedSentence);
-            if (hintButton) hintButton.hidden = false;
-        }
-
-        micStatus.textContent += " Tap the left or right edge of the reader to change pages.";
-    };
-
-    micButton.addEventListener("click", () => {
-        if (isListening) {
-            userRequestedStop = true;
-            clearTimeout(recognitionRestartTimer);
-            micButtonText.textContent = "Finishing...";
-            micStatus.textContent = "Great! Let's check your reading. 🌟";
-
-            if (isRecognitionActive) {
-                recognition.stop();
-            } else {
-                recognition.onend();
             }
-            return;
-        }
 
-        if (isPaused) {
-            micStatus.textContent = "Please resume reading first.";
-            return;
-        }
+            if (recognizedText) {
+                recognizedText.textContent =
+                    (finalTranscript + interimTranscript).trim();
+            }
+        };
 
-        finalTranscript = "";
-        userRequestedStop = false;
-        hasCompletedRecording = false;
-        isListening = true;
+        recognition.onerror = event => {
+            console.error("Speech recognition error:", event.error);
 
-        if (recognizedText) recognizedText.textContent = "Listening...";
+            if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+                isListening = false;
+                userRequestedStop = false;
 
-        micButton.classList.add("is-listening");
-        micButtonText.textContent = "Stop Listening";
-        micStatus.textContent = "Read at your own pace. Tap Stop when you're finished. 🎤";
+                clearTimeout(recognitionRestartTimer);
 
-        try {
-            recognition.start();
-        } catch (error) {
+                micButton.classList.remove("is-listening");
+                micButtonText.textContent = "Microphone";
+
+                micStatus.textContent = "Please allow microphone access.";
+
+                showRecognitionPopup("Please allow microphone access.");
+
+                return;
+            }
+
+            // Silence is normal while a child pauses to think or sound out a word.
+            if (event.error === "no-speech" || event.error === "aborted") return;
+
+            micStatus.textContent =
+                "Keep reading at your own pace. I'll keep listening. 💛";
+        };
+
+        recognition.onend = async () => {
+            isRecognitionActive = false;
+
+            // Restart an individual browser session if it ends during a child's pause.
+            if (isListening && !userRequestedStop) {
+                clearTimeout(recognitionRestartTimer);
+
+                recognitionRestartTimer = setTimeout(() => {
+                    if (!isListening || userRequestedStop || isPaused) return;
+
+                    try {
+                        recognition.start();
+                    } catch (error) {
+                        console.warn(
+                            "Speech recognition restart was not accepted:",
+                            error
+                        );
+                    }
+                }, 500);
+
+                return;
+            }
+
             isListening = false;
+
+            clearTimeout(recognitionRestartTimer);
+
             micButton.classList.remove("is-listening");
             micButtonText.textContent = "Microphone";
-            micStatus.textContent = "Please wait a moment and try again.";
-            console.warn("Could not start speech recognition:", error);
-        }
-    });
-}
 
+            if (!userRequestedStop) return;
+
+            userRequestedStop = false;
+            hasCompletedRecording = true;
+
+            const completedPageIndex = currentPage;
+
+            const expectedSentence = getExpectedSentence();
+            const recognizedSentence = finalTranscript.trim();
+
+            // If nothing was recognized, save the attempt with 0% accuracy.
+            if (!recognizedSentence) {
+
+                micStatus.textContent = "Ready when you are! 🌟";
+
+                showRecognitionPopup(
+                    "I couldn't hear that clearly. Let's try again! 😊"
+                );
+
+                if (hintButton) {
+                    hintButton.hidden = false;
+                }
+
+                micStatus.textContent +=
+                    " You can also tap Help Me Read for assistance.";
+
+                await saveAttemptAndCompleteIfFinal(
+                    expectedSentence,
+                    "",
+                    0,
+                    completedPageIndex
+                );
+
+                return;
+            }
+
+            const result = calculateReadingAccuracy(
+                expectedSentence,
+                recognizedSentence
+            );
+
+            const accuracy = result.accuracy;
+
+            // If only a few words were recognized, save the attempt too.
+            if (
+                result.recognizedCount <
+                Math.max(1, Math.ceil(result.expectedCount * 0.3))
+            ) {
+
+                readingAttempts++;
+
+                micStatus.textContent =
+                    "I may not have heard the whole sentence. 💛";
+
+                showRecognitionPopup(
+                    "I couldn't hear that clearly. Let's try again! You can also tap Help Me Read. 😊",
+                    recognizedSentence
+                );
+
+                if (hintButton) {
+                    hintButton.hidden = false;
+                }
+
+                micStatus.textContent +=
+                    " You can tap the left or right edge of the reader to change pages.";
+
+                await saveAttemptAndCompleteIfFinal(
+                    expectedSentence,
+                    recognizedSentence,
+                    accuracy,
+                    completedPageIndex
+                );
+
+                return;
+            }
+
+            // Save a normal completed reading attempt.
+            if (accuracy >= 80) {
+                readingAttempts = 0;
+                hideReadingHint();
+
+                micStatus.textContent =
+                    "Ready for the next page? 🌟";
+
+                showRecognitionPopup(
+                    "You did amazing! Great reading! 🌟",
+                    recognizedSentence
+                );
+
+            } else if (accuracy >= 60) {
+                readingAttempts = 0;
+                hideReadingHint();
+
+                micStatus.textContent =
+                    "Wonderful effort! Ready for the next page? 💛";
+
+                showRecognitionPopup(
+                    "Great job! You read most of the words! 💛",
+                    recognizedSentence
+                );
+
+            } else if (accuracy >= 40) {
+                readingAttempts++;
+
+                micStatus.textContent =
+                    "You're getting there! Let's practice together. 😊";
+
+                showRecognitionPopup(
+                    "You're getting there! Let's practice a few words together. 😊",
+                    recognizedSentence
+                );
+
+                if (hintButton) {
+                    hintButton.hidden = false;
+                }
+
+            } else {
+                readingAttempts++;
+
+                micStatus.textContent =
+                    "That's okay! I can help you read. 💛";
+
+                showRecognitionPopup(
+                    "That's okay! Let's read it together. 💛",
+                    recognizedSentence
+                );
+
+                if (hintButton) {
+                    hintButton.hidden = false;
+                }
+            }
+
+            micStatus.textContent +=
+                " Tap the left or right edge of the reader to change pages.";
+
+            await saveAttemptAndCompleteIfFinal(
+                expectedSentence,
+                recognizedSentence,
+                accuracy,
+                completedPageIndex
+            );
+        };
+
+        // =====================================
+        // DAY 10 - START READING SESSION
+        // =====================================
+
+        micButton.addEventListener("click", async () => {
+
+            // Stop recording if the child is already listening.
+            if (isListening) {
+                userRequestedStop = true;
+
+                clearTimeout(recognitionRestartTimer);
+
+                micButtonText.textContent = "Finishing...";
+
+                micStatus.textContent =
+                    "Great! Let's check your reading. 🌟";
+
+                if (isRecognitionActive) {
+                    recognition.stop();
+                } else {
+                    recognition.onend();
+                }
+
+                return;
+            }
+
+            if (isPaused) {
+                micStatus.textContent =
+                    "Please resume reading first.";
+
+                return;
+            }
+
+            // Create the reading session first.
+            micButton.disabled = true;
+
+            micStatus.textContent =
+                "Preparing your reading session... 💛";
+
+            const sessionStarted = await startReadingSession();
+
+            micButton.disabled = false;
+
+            if (!sessionStarted) {
+                return;
+            }
+
+            // Continue with the existing speech recognition.
+            finalTranscript = "";
+            userRequestedStop = false;
+            hasCompletedRecording = false;
+            isListening = true;
+
+            // Allow this new recording to be saved separately.
+            attemptSaved = false;
+
+            // Do not associate new assistance with an older attempt.
+            const activePageId = storyPages[currentPage]?.dataset.pageId;
+            const activePageKey = String(activePageId || currentPage);
+
+            latestAttemptIdsByPage.delete(activePageKey);
+            attemptSavePromisesByPage.delete(activePageKey);
+
+            if (recognizedText) {
+                recognizedText.textContent = "Listening...";
+            }
+
+            micButton.classList.add("is-listening");
+            micButtonText.textContent = "Stop Listening";
+
+            micStatus.textContent =
+                "Read at your own pace. Tap Stop when you're finished. 🎤";
+
+            try {
+                recognition.start();
+
+            } catch (error) {
+                isListening = false;
+
+                micButton.classList.remove("is-listening");
+                micButtonText.textContent = "Microphone";
+
+                micStatus.textContent =
+                    "Please wait a moment and try again.";
+
+                console.warn(
+                    "Could not start speech recognition:",
+                    error
+                );
+            }
+        });
+    }
 
     // Exit confirmation
     exitButton.addEventListener("click", event => {
@@ -589,6 +1140,18 @@ if (!SpeechRecognition) {
         if (!confirmed) {
             event.preventDefault();
             return;
+        }
+
+        // Pass the exact reading session to the story detail page.
+        if (readingSessionId) {
+            const exitUrl = new URL(exitButton.href);
+
+            exitUrl.searchParams.set(
+                "reading_session_id",
+                readingSessionId
+            );
+
+            exitButton.href = exitUrl.toString();
         }
 
         if (microphoneStream) {

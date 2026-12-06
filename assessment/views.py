@@ -7,6 +7,7 @@ from django.http import HttpResponseBadRequest, HttpResponseForbidden
 
 from accounts.models import Child, ChildPreferences
 from stories.models import Story
+from reading.models import ReadingSession
 
 from .models import ComprehensionQuestion, AssessmentAttempt
 from .services import evaluate_assessment, get_assessment_feedback
@@ -35,6 +36,31 @@ def assessment_quiz(request, story_id):
         id=story_id,
         is_published=True
     )
+
+    # Retrieve the optional reading session ID.
+    if request.method == "POST":
+        reading_session_id = request.POST.get("reading_session_id")
+    else:
+        reading_session_id = request.GET.get("reading_session_id")
+
+    reading_session = None
+
+    # Validate the reading session if an ID was supplied.
+    if reading_session_id:
+
+        try:
+            reading_session_id = int(reading_session_id)
+        except (ValueError, TypeError):
+            return HttpResponseBadRequest(
+                "Invalid reading session ID."
+            )
+
+        reading_session = get_object_or_404(
+            ReadingSession,
+            id=reading_session_id,
+            child=child,
+            story=story
+        )
 
     # Retrieve the questions and their answer choices.
     questions = ComprehensionQuestion.objects.filter(
@@ -70,6 +96,7 @@ def assessment_quiz(request, story_id):
                 defaults={
                     "child": child,
                     "story": story,
+                    "reading_session": reading_session,
                 }
             )
 
@@ -77,6 +104,14 @@ def assessment_quiz(request, story_id):
             if attempt.child_id != child.id or attempt.story_id != story.id:
                 return HttpResponseForbidden(
                     "This submission token is not valid for this assessment."
+                )
+
+            # Make sure the token uses the same reading session.
+            if attempt.reading_session_id != (
+                reading_session.id if reading_session else None
+            ):
+                return HttpResponseForbidden(
+                    "This submission token is not valid for this reading session."
                 )
 
             # Only evaluate a newly created attempt.
@@ -111,6 +146,7 @@ def assessment_quiz(request, story_id):
             "questions": questions,
             "preferences": preferences,
             "submission_token": submission_token,
+            "reading_session": reading_session,
         }
     )
 

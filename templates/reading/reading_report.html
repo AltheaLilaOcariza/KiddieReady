@@ -1,0 +1,155 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ child.name }}'s Reading Report | KiddieReady</title>
+
+    <link rel="stylesheet" href="{% static 'css/reading_report.css' %}">
+</head>
+<body>
+
+    <div class="report-container">
+
+        <!-- HEADER -->
+        <header class="report-header">
+            <div>
+                <h1>📚 Reading Report</h1>
+                <p>See how much {{ child.name }} has learned!</p>
+            </div>
+
+            <a href="{% url 'child_dashboard' %}" class="back-button">
+                ← Back to Dashboard
+            </a>
+        </header>
+
+        <!-- CHILD INFORMATION -->
+        <section class="child-info">
+            <h2>🌟 {{ child.name }}'s Reading Journey</h2>
+            <p>Every page read is another step forward!</p>
+        </section>
+
+        <!-- READING STATISTICS -->
+        <section class="statistics-section">
+
+            <div class="stat-card">
+                <span class="stat-icon">🏆</span>
+                <h3>{{ completed_sessions }}</h3>
+                <p>Completed Sessions</p>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon">📖</span>
+                <h3>{{ total_sessions }}</h3>
+                <p>Total Reading Sessions</p>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon">🎯</span>
+                <h3>{{ average_accuracy }}%</h3>
+                <p>Average Reading Accuracy</p>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon">💡</span>
+                <h3>{{ difficult_words }}</h3>
+                <p>Difficult Words</p>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon">🤝</span>
+                <h3>{{ assisted_words }}</h3>
+                <p>Words With Assistance</p>
+            </div>
+
+        </section>
+
+        <!-- READING HISTORY -->
+        <section class="history-section">
+            <h2>📚 Reading History</h2>
+
+            {% if reading_sessions %}
+                <div class="history-list">
+
+                    {% for session in reading_sessions %}
+                        <div class="history-card">
+
+                            <div class="history-details">
+                                <h3>{{ session.story.title }}</h3>
+
+                                <p>
+                                    Started:
+                                    {{ session.started_at|date:"M d, Y" }}
+                                </p>
+
+                                {% if session.is_completed %}
+                                    <span class="status completed">
+                                        ✓ Completed
+                                    </span>
+                                {% else %}
+                                    <span class="status in-progress">
+                                        In Progress
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                        </div>
+                    {% endfor %}
+
+                </div>
+            {% else %}
+                <p class="empty-message">
+                    No reading sessions yet. Start reading a story to see progress here!
+                </p>
+            {% endif %}
+        </section>
+
+        <!-- ACCURACY HISTORY -->
+        <section class="accuracy-section">
+            <h2>🎯 Reading Accuracy History</h2>
+
+            {% if accuracy_history %}
+                <div class="accuracy-list">
+
+                    {% for attempt in accuracy_history %}
+                        <div class="accuracy-card">
+
+                            <div class="accuracy-details">
+                                <strong>{{ attempt.session.story.title }}</strong>
+                                <span>{{ attempt.accuracy }}%</span>
+                            </div>
+
+                            <div class="accuracy-bar">
+                                <div
+                                    class="accuracy-fill"
+                                    style="width: {{ attempt.accuracy }}%;"
+                                ></div>
+                            </div>
+
+                            <p>
+                                {{ attempt.completed_at|date:"M d, Y" }}
+                            </p>
+
+                        </div>
+                    {% endfor %}
+
+                </div>
+            {% else %}
+                <p class="empty-message">
+                    Your reading accuracy records will appear here after reading.
+                </p>
+            {% endif %}
+        </section>
+
+        <!-- FOOTER MESSAGE -->
+        <footer class="report-footer">
+            <h2>🌈 Keep Up the Great Work!</h2>
+            <p>Every little improvement makes a big difference.</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>
