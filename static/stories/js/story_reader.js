@@ -72,12 +72,21 @@ document.addEventListener("DOMContentLoaded", () => {
     let readingSessionPromise = null;
     let attemptSaved = false;
     let readingSessionCompleted = false;
+    let recordingStartedAt = null;
 
     // Remember the latest saved attempt for each story page.
     const latestAttemptIdsByPage = new Map();
 
     // Remember attempts that are currently being saved.
     const attemptSavePromisesByPage = new Map();
+
+    // =====================================
+    // DAY 10 - UNCERTAIN RECOGNITION
+    // =====================================
+
+    // Store low-confidence speech recognition results
+    // for the current recording only.
+    let uncertainRecognitionEvents = [];
 
     // Create a reading session only once.
     async function startReadingSession() {
@@ -145,7 +154,8 @@ document.addEventListener("DOMContentLoaded", () => {
         expectedSentence,
         recognizedSentence,
         accuracy,
-        pageIndex = currentPage
+        pageIndex = currentPage,
+        durationSeconds = 0
     ) {
 
         const currentStoryPage = storyPages[pageIndex];
@@ -170,6 +180,30 @@ document.addEventListener("DOMContentLoaded", () => {
         // Prevent assistance from being attached to an older attempt.
         latestAttemptIdsByPage.delete(pageKey);
 
+        // Prepare word-level records for this reading attempt.
+        const assistedWords = assistedWordsByPage.get(pageIndex) || new Set();
+
+        const wordRecords = expectedSentence
+            .split(/\s+/)
+            .filter(Boolean)
+            .map(word => {
+                const normalizedWord = word.trim().toLowerCase();
+                const receivedAssistance = assistedWords.has(normalizedWord);
+
+                return {
+                    word: word,
+                    was_difficult: receivedAssistance,
+                    received_assistance: receivedAssistance,
+                    self_corrected: false,
+                    attempt_count: 1
+                };
+            });
+
+        // Keep a snapshot so another recording cannot change these records.
+        const uncertainRecognitionsForAttempt = [
+            ...uncertainRecognitionEvents
+        ];
+
         attemptSaved = true;
 
         const savePromise = (async () => {
@@ -187,7 +221,12 @@ document.addEventListener("DOMContentLoaded", () => {
                         page_id: pageId ? Number(pageId) : null,
                         expected_text: expectedSentence,
                         recognized_text: recognizedSentence,
-                        accuracy: accuracy
+                        accuracy: accuracy,
+                        duration_seconds: durationSeconds,
+                        word_records: wordRecords,
+
+                        // DAY 10: Send uncertain speech recognition events.
+                        uncertain_recognitions: uncertainRecognitionsForAttempt
                     })
                 });
 
@@ -208,6 +247,21 @@ document.addEventListener("DOMContentLoaded", () => {
                 console.log(
                     "Reading attempt saved:",
                     data.attempt_id
+                );
+
+                console.log(
+                    "Word records saved:",
+                    data.word_records_saved
+                );
+
+                console.log(
+                    "Possible reading errors saved:",
+                    data.reading_errors_saved
+                );
+
+                console.log(
+                    "Uncertain recognition events saved:",
+                    data.uncertain_recognitions_saved
                 );
 
                 return data.attempt_id;
@@ -239,7 +293,8 @@ document.addEventListener("DOMContentLoaded", () => {
         expectedSentence,
         recognizedSentence,
         accuracy,
-        pageIndex
+        pageIndex,
+        durationSeconds
     ) {
 
         // Do not complete the session more than once.
@@ -252,7 +307,8 @@ document.addEventListener("DOMContentLoaded", () => {
             expectedSentence,
             recognizedSentence,
             accuracy,
-            pageIndex
+            pageIndex,
+            durationSeconds
         );
 
         // Do not complete the session if saving failed.
@@ -689,6 +745,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const hintButton = document.getElementById("showReadingHint");
     const readingHint = document.getElementById("readingHint");
 
+    // Track words that received assistance on each story page.
+    let assistedWordsByPage = new Map();
+
     let readingAttempts = 0;
     let isHintOpen = false;
 
@@ -743,9 +802,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 // Keep the original word pronunciation feature.
                 speakSentence(wordElement.textContent);
 
-                // Also save the assistance for this reading attempt.
+                // Also track the word that received assistance.
                 const pageId = storyPages[currentPage]?.dataset.pageId;
 
+                const assistedWord = wordElement.textContent
+                    .trim()
+                    .toLowerCase();
+
+                if (!assistedWordsByPage.has(currentPage)) {
+                    assistedWordsByPage.set(currentPage, new Set());
+                }
+
+                assistedWordsByPage.get(currentPage).add(assistedWord);
+
+                // Save the assistance for this reading attempt.
                 saveReadingAssistance(
                     wordElement.textContent,
                     pageId,
@@ -824,10 +894,47 @@ document.addEventListener("DOMContentLoaded", () => {
             let interimTranscript = "";
 
             for (let i = event.resultIndex; i < event.results.length; i++) {
-                const transcript = event.results[i][0].transcript;
+                const recognitionResult = event.results[i];
+                const speechResult = recognitionResult[0];
+                const transcript = speechResult.transcript;
 
-                if (event.results[i].isFinal) {
-                    finalTranscript += transcript + " ";
+            if (recognitionResult.isFinal) {
+                const spokenWords = transcript
+                      .trim()
+                    .split(/\s+/)
+                    .filter(Boolean);
+
+                finalTranscript += transcript + " ";
+
+                    // DAY 10: Capture low-confidence final recognition results.
+                    const confidence = speechResult.confidence;
+
+                    console.log(
+                         "Speech recognition confidence:",
+                        confidence,
+                         "Recognized:",
+                        transcript.trim()
+                    );
+
+                    if (
+                        typeof confidence === "number" &&
+                        Number.isFinite(confidence) &&
+                        confidence >= 0 &&
+                        confidence < 0.60
+                    ) {
+                        uncertainRecognitionEvents.push({
+                            recognized_text: transcript.trim(),
+                            confidence: confidence
+                        });
+
+                        console.log(
+                            "Uncertain recognition detected:",
+                            transcript.trim(),
+                            "Confidence:",
+                            confidence
+                        );
+                    }
+
                 } else {
                     interimTranscript += transcript;
                 }
@@ -845,6 +952,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (event.error === "not-allowed" || event.error === "service-not-allowed") {
                 isListening = false;
                 userRequestedStop = false;
+                recordingStartedAt = null;
 
                 clearTimeout(recognitionRestartTimer);
 
@@ -902,6 +1010,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const completedPageIndex = currentPage;
 
+           // Calculate how long the child spent reading.
+            const durationSeconds = recordingStartedAt
+               ? Math.max(
+                   0,
+                   Math.round((Date.now() - recordingStartedAt) / 1000)
+               )
+               : 0;
+
+            recordingStartedAt = null;
+
             const expectedSentence = getExpectedSentence();
             const recognizedSentence = finalTranscript.trim();
 
@@ -925,7 +1043,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     expectedSentence,
                     "",
                     0,
-                    completedPageIndex
+                    completedPageIndex,
+                    durationSeconds
                 );
 
                 return;
@@ -965,7 +1084,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     expectedSentence,
                     recognizedSentence,
                     accuracy,
-                    completedPageIndex
+                    completedPageIndex,
+                    durationSeconds
                 );
 
                 return;
@@ -1034,7 +1154,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 expectedSentence,
                 recognizedSentence,
                 accuracy,
-                completedPageIndex
+                completedPageIndex,
+                durationSeconds
             );
         };
 
@@ -1087,6 +1208,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
             // Continue with the existing speech recognition.
             finalTranscript = "";
+
+            // Start a fresh uncertainty collection for this recording.
+            uncertainRecognitionEvents = [];
+
+            recordingStartedAt = Date.now();
             userRequestedStop = false;
             hasCompletedRecording = false;
             isListening = true;
@@ -1116,6 +1242,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             } catch (error) {
                 isListening = false;
+                recordingStartedAt = null;
 
                 micButton.classList.remove("is-listening");
                 micButtonText.textContent = "Microphone";

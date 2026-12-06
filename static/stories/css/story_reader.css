@@ -1,4 +1,3 @@
-
 /* =====================================
    KIDDIEREADY STORY READER
 ===================================== */
@@ -708,5 +707,46 @@ body {
     .recognition-popup {
         top: 40%;
         padding: 14px 16px;
+    }
+}
+
+/* =====================================
+   DAY 10 - VISIBLE SPEECH RECOGNITION
+   Displays the child's recognized words
+===================================== */
+
+.recognized-text {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: 2px solid var(--accent-color);
+    border-radius: 14px;
+    background: var(--soft-bg);
+    color: var(--text-color);
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.recognized-text:empty {
+    display: none;
+}
+
+@media (max-width: 650px) {
+    .recognized-text {
+        margin-top: 12px;
+        padding: 12px;
+        font-size: 14px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+    .recognized-text {
+        margin-top: 8px;
+        padding: 8px 12px;
+        font-size: 12px;
     }
 }

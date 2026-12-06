@@ -112,6 +112,7 @@
                             <p class="story-sentence" tabindex="0">
                                 {{ sentence.content }}
                             </p>
+
                             <button
                                 type="button"
                                 class="sentence-speak-button"
@@ -192,6 +193,7 @@
 
             </div>
 
+            <!-- Microphone listening status -->
             <p
                 id="listeningStatus"
                 class="mic-status"
@@ -200,9 +202,20 @@
                 Ready when you are! 🌟
             </p>
 
-            <span id="recognizedText" class="visually-hidden" aria-live="off"></span>
+            <!-- Recognized speech transcript -->
+            <div
+                id="recognizedText"
+                class="recognized-text"
+                aria-live="polite"
+            >
+                Your recognized words will appear here.
+            </div>
+
         </div>
+        <!-- End of reader-content -->
+
     </section>
+    <!-- End of reader-card -->
 
     {% else %}
 
@@ -212,6 +225,7 @@
     </section>
 
     {% endif %}
+
 </main>
 
 <script src="{% static 'stories/js/story_reader.js' %}"></script>

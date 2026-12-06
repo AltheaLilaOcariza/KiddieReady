@@ -106,6 +106,57 @@
             {% endif %}
         </section>
 
+        <!-- COMPREHENSION RESULTS -->
+        <section class="comprehension-section">
+            <h2>🧠 Comprehension Results</h2>
+
+            {% if comprehension_results %}
+                <div class="comprehension-list">
+
+                    {% for result in comprehension_results %}
+                        <div class="comprehension-card">
+
+                            <div class="comprehension-details">
+                                <strong>{{ result.story.title }}</strong>
+
+                                <span class="comprehension-score">
+                                    {{ result.score }} / {{ result.total_questions }}
+                                </span>
+                            </div>
+
+                            {% if result.total_questions > 0 %}
+                                {% widthratio result.score result.total_questions 100 as percentage %}
+                                <p class="comprehension-percentage">
+                                    Score: {{ percentage }}%
+                                </p>
+                            {% endif %}
+
+                            <p>
+                                Completed:
+                                {{ result.completed_at|date:"M d, Y" }}
+                            </p>
+
+                            {% if result.reading_session %}
+                                <p class="comprehension-session">
+                                    Linked to a reading session
+                                </p>
+                            {% else %}
+                                <p class="comprehension-session">
+                                    Not linked to a reading session
+                                </p>
+                            {% endif %}
+
+                        </div>
+                    {% endfor %}
+
+                </div>
+            {% else %}
+                <p class="empty-message">
+                    Comprehension results will appear here after a story quiz is completed.
+                </p>
+            {% endif %}
+        </section>
+
         <!-- ACCURACY HISTORY -->
         <section class="accuracy-section">
             <h2>🎯 Reading Accuracy History</h2>
