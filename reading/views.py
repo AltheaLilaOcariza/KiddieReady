@@ -1,5 +1,6 @@
 import json
 import re
+from difflib import SequenceMatcher
 
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Avg, Count
@@ -10,32 +11,35 @@ from django.utils import timezone
 from django.db import transaction
 
 from accounts.models import Child
+from assessment.models import AssessmentAttempt
 from stories.models import Story, StoryPage
-from .models import ReadingSession, ReadingAttempt, ReadingWordRecord
+from .models import (
+    ReadingSession,
+    ReadingAttempt,
+    ReadingWordRecord,
+    ReadingErrorRecord,
+    UncertainRecognitionRecord,
+)
 
 
 @login_required
 @require_POST
 def start_reading_session(request, story_id):
 
-    # Get the currently selected child.
     selected_child_id = request.session.get("selected_child_id")
 
-    # Make sure the child belongs to the logged-in parent.
     child = get_object_or_404(
         Child,
         id=selected_child_id,
         parent=request.user
     )
 
-    # Only published stories can be read.
     story = get_object_or_404(
         Story,
         id=story_id,
         is_published=True
     )
 
-    # Create a new reading session.
     session = ReadingSession.objects.create(
         child=child,
         story=story
@@ -54,24 +58,20 @@ def start_reading_session(request, story_id):
 @require_POST
 def save_reading_attempt(request, story_id):
 
-    # Get the currently selected child.
     selected_child_id = request.session.get("selected_child_id")
 
-    # Make sure the child belongs to the logged-in parent.
     child = get_object_or_404(
         Child,
         id=selected_child_id,
         parent=request.user
     )
 
-    # Only published stories can be read.
     story = get_object_or_404(
         Story,
         id=story_id,
         is_published=True
     )
 
-    # Read the submitted reading data.
     try:
         data = json.loads(request.body)
     except (json.JSONDecodeError, UnicodeDecodeError):
@@ -92,6 +92,23 @@ def save_reading_attempt(request, story_id):
     recognized_text = data.get("recognized_text", "")
     accuracy = data.get("accuracy")
     word_records = data.get("word_records", [])
+    duration_seconds = data.get("duration_seconds", 0)
+    uncertain_recognitions = data.get(
+        "uncertain_recognitions",
+        []
+    )
+
+    # Validate the reading duration.
+    if (
+        isinstance(duration_seconds, bool)
+        or not isinstance(duration_seconds, int)
+        or duration_seconds < 0
+        or duration_seconds > 86400
+    ):
+        return JsonResponse({
+            "success": False,
+            "message": "Invalid reading duration."
+        }, status=400)
 
     # Validate the submitted text.
     if (
@@ -166,6 +183,48 @@ def save_reading_attempt(request, story_id):
                 "message": "Invalid word attempt count."
             }, status=400)
 
+    # Validate uncertain recognition records.
+    if not isinstance(uncertain_recognitions, list):
+        return JsonResponse({
+            "success": False,
+            "message": "Invalid uncertain recognition records."
+        }, status=400)
+
+    for recognition in uncertain_recognitions:
+
+        if not isinstance(recognition, dict):
+            return JsonResponse({
+                "success": False,
+                "message": "Invalid uncertain recognition record."
+            }, status=400)
+
+        recognized_text_value = recognition.get(
+            "recognized_text",
+            ""
+        )
+
+        confidence = recognition.get("confidence")
+
+        if (
+            not isinstance(recognized_text_value, str)
+            or len(recognized_text_value) > 1000
+        ):
+            return JsonResponse({
+                "success": False,
+                "message": "Invalid recognized text."
+            }, status=400)
+
+        if confidence is not None:
+            if (
+                isinstance(confidence, bool)
+                or not isinstance(confidence, (int, float))
+                or not 0 <= confidence <= 1
+            ):
+                return JsonResponse({
+                    "success": False,
+                    "message": "Invalid recognition confidence."
+                }, status=400)
+
     # Make sure the session belongs to the selected child and story.
     reading_session = get_object_or_404(
         ReadingSession,
@@ -189,7 +248,68 @@ def save_reading_attempt(request, story_id):
     expected_word_count = len(expected_text.split())
     recognized_word_count = len(recognized_text.split())
 
-    # Save the attempt and its word records together.
+    # Prepare word alignment for possible reading mismatches.
+    expected_words = expected_text.split()
+    recognized_words = recognized_text.split()
+
+    def normalize_word(word):
+        return re.sub(
+            r"[^\w'-]",
+            "",
+            word.lower()
+        )
+
+    normalized_expected = [
+        normalize_word(word)
+        for word in expected_words
+    ]
+
+    normalized_recognized = [
+        normalize_word(word)
+        for word in recognized_words
+    ]
+
+    matcher = SequenceMatcher(
+        None,
+        normalized_expected,
+        normalized_recognized,
+        autojunk=False
+    )
+
+    possible_errors = []
+
+    for operation, i1, i2, j1, j2 in matcher.get_opcodes():
+
+        if operation == "replace":
+
+            expected_part = expected_words[i1:i2]
+            recognized_part = recognized_words[j1:j2]
+
+            for index, expected_word in enumerate(expected_part):
+
+                recognized_word = (
+                    recognized_part[index]
+                    if index < len(recognized_part)
+                    else ""
+                )
+
+                possible_errors.append({
+                    "expected_word": expected_word,
+                    "recognized_word": recognized_word,
+                    "error_type": "possible_mismatch"
+                })
+
+        elif operation == "delete":
+
+            for expected_word in expected_words[i1:i2]:
+
+                possible_errors.append({
+                    "expected_word": expected_word,
+                    "recognized_word": "",
+                    "error_type": "possible_mismatch"
+                })
+
+    # Save the attempt and all its records together.
     with transaction.atomic():
 
         attempt = ReadingAttempt.objects.create(
@@ -200,6 +320,7 @@ def save_reading_attempt(request, story_id):
             expected_word_count=expected_word_count,
             recognized_word_count=recognized_word_count,
             accuracy=accuracy,
+            duration_seconds=duration_seconds,
             completed_at=timezone.now()
         )
 
@@ -221,11 +342,47 @@ def save_reading_attempt(request, story_id):
                 attempt_count=record.get("attempt_count", 1)
             )
 
+        # Save possible reading mismatches.
+        for error in possible_errors:
+
+            ReadingErrorRecord.objects.create(
+                attempt=attempt,
+                expected_word=error["expected_word"],
+                recognized_word=error["recognized_word"],
+                error_type=error["error_type"]
+            )
+
+        # Save uncertain recognition events supplied by speech recognition.
+        for recognition in uncertain_recognitions:
+
+            confidence = recognition.get("confidence")
+
+            # Only record low-confidence results.
+            # The threshold is a technical indicator, not a judgment
+            # of the child's actual reading ability.
+            if confidence is not None and confidence >= 0.60:
+                continue
+
+            UncertainRecognitionRecord.objects.create(
+                attempt=attempt,
+                recognized_text=recognition.get(
+                    "recognized_text",
+                    ""
+                ),
+                confidence=confidence
+            )
+
     return JsonResponse({
         "success": True,
         "attempt_id": attempt.id,
         "accuracy": attempt.accuracy,
         "word_records_saved": len(word_records),
+        "reading_errors_saved": len(possible_errors),
+        "uncertain_recognitions_saved": (
+            UncertainRecognitionRecord.objects.filter(
+                attempt=attempt
+            ).count()
+        ),
         "message": "Reading attempt saved successfully."
     })
 
@@ -234,24 +391,20 @@ def save_reading_attempt(request, story_id):
 @require_POST
 def save_reading_assistance(request, story_id):
 
-    # Get the currently selected child.
     selected_child_id = request.session.get("selected_child_id")
 
-    # Make sure the child belongs to the logged-in parent.
     child = get_object_or_404(
         Child,
         id=selected_child_id,
         parent=request.user
     )
 
-    # Make sure the story is published.
     story = get_object_or_404(
         Story,
         id=story_id,
         is_published=True
     )
 
-    # Read the assistance data.
     try:
         data = json.loads(request.body)
     except (json.JSONDecodeError, UnicodeDecodeError):
@@ -269,7 +422,6 @@ def save_reading_assistance(request, story_id):
     attempt_id = data.get("attempt_id")
     submitted_word = data.get("word")
 
-    # Validate the attempt ID.
     if (
         isinstance(attempt_id, bool)
         or not isinstance(attempt_id, int)
@@ -280,7 +432,6 @@ def save_reading_assistance(request, story_id):
             "message": "Invalid reading attempt."
         }, status=400)
 
-    # Validate the submitted word.
     if (
         not isinstance(submitted_word, str)
         or not submitted_word.strip()
@@ -291,7 +442,6 @@ def save_reading_assistance(request, story_id):
             "message": "Invalid word."
         }, status=400)
 
-    # Remove punctuation around the submitted word.
     word = re.sub(
         r"^[^\w'-]+|[^\w'-]+$",
         "",
@@ -304,7 +454,6 @@ def save_reading_assistance(request, story_id):
             "message": "Invalid word."
         }, status=400)
 
-    # Make sure the attempt belongs to the selected child and story.
     attempt = get_object_or_404(
         ReadingAttempt,
         id=attempt_id,
@@ -312,7 +461,6 @@ def save_reading_assistance(request, story_id):
         session__story=story
     )
 
-    # Make sure the requested word belongs to this sentence.
     expected_words = {
         re.sub(r"[^\w'-]", "", item.lower())
         for item in attempt.expected_text.split()
@@ -324,7 +472,6 @@ def save_reading_assistance(request, story_id):
             "message": "This word does not belong to the reading sentence."
         }, status=400)
 
-    # Save the assistance record.
     with transaction.atomic():
 
         word_record = ReadingWordRecord.objects.filter(
@@ -334,7 +481,6 @@ def save_reading_assistance(request, story_id):
 
         if word_record:
 
-            # Keep the existing record without increasing attempt_count.
             word_record.was_difficult = True
             word_record.received_assistance = True
 
@@ -367,24 +513,20 @@ def save_reading_assistance(request, story_id):
 @require_POST
 def complete_reading_session(request, story_id):
 
-    # Get the currently selected child.
     selected_child_id = request.session.get("selected_child_id")
 
-    # Make sure the child belongs to the logged-in parent.
     child = get_object_or_404(
         Child,
         id=selected_child_id,
         parent=request.user
     )
 
-    # Only published stories can be completed.
     story = get_object_or_404(
         Story,
         id=story_id,
         is_published=True
     )
 
-    # Read the completion data.
     try:
         data = json.loads(request.body)
     except (json.JSONDecodeError, UnicodeDecodeError):
@@ -402,7 +544,6 @@ def complete_reading_session(request, story_id):
     session_id = data.get("session_id")
     page_id = data.get("page_id")
 
-    # Validate the session ID.
     if (
         isinstance(session_id, bool)
         or not isinstance(session_id, int)
@@ -413,7 +554,6 @@ def complete_reading_session(request, story_id):
             "message": "Invalid reading session."
         }, status=400)
 
-    # Validate the page ID.
     if (
         isinstance(page_id, bool)
         or not isinstance(page_id, int)
@@ -426,7 +566,6 @@ def complete_reading_session(request, story_id):
 
     with transaction.atomic():
 
-        # Lock the session while checking and updating it.
         reading_session = get_object_or_404(
             ReadingSession.objects.select_for_update(),
             id=session_id,
@@ -434,7 +573,6 @@ def complete_reading_session(request, story_id):
             story=story
         )
 
-        # Find the actual final page of this story.
         final_page = story.pages.order_by("-page_number").first()
 
         if final_page is None:
@@ -443,14 +581,12 @@ def complete_reading_session(request, story_id):
                 "message": "This story does not have any pages."
             }, status=400)
 
-        # Verify that the submitted page is genuinely the final page.
         if page_id != final_page.id:
             return JsonResponse({
                 "success": False,
                 "message": "The reading session cannot be completed yet."
             }, status=400)
 
-        # Make sure a completed reading attempt exists for the final page.
         final_page_attempt_exists = ReadingAttempt.objects.filter(
             session=reading_session,
             page=final_page,
@@ -463,7 +599,6 @@ def complete_reading_session(request, story_id):
                 "message": "Please complete a reading attempt on the final page first."
             }, status=400)
 
-        # Mark the session as completed only once.
         if not reading_session.is_completed:
 
             reading_session.is_completed = True
@@ -489,33 +624,35 @@ def complete_reading_session(request, story_id):
 @login_required
 def reading_report(request):
 
-    # Require Parent PIN verification before showing the report.
     if not request.session.get("parent_mode_unlocked"):
         return redirect("/accounts/parent-access/?next=reading_report")
 
-    # Get the currently selected child.
     selected_child_id = request.session.get("selected_child_id")
 
-    # Make sure the child belongs to the logged-in parent.
     child = get_object_or_404(
         Child,
         id=selected_child_id,
         parent=request.user
     )
 
-    # Retrieve this child's reading sessions.
     reading_sessions = ReadingSession.objects.filter(
         child=child
     ).select_related(
         "story"
     ).order_by("-started_at")
 
-    # Retrieve this child's reading attempts.
+    comprehension_results = AssessmentAttempt.objects.filter(
+        child=child,
+        completed_at__isnull=False
+    ).select_related(
+        "story",
+        "reading_session"
+    ).order_by("-completed_at")
+
     reading_attempts = ReadingAttempt.objects.filter(
         session__child=child
     )
 
-    # Calculate average reading accuracy.
     average_accuracy = reading_attempts.filter(
         accuracy__isnull=False
     ).aggregate(
@@ -528,40 +665,34 @@ def reading_report(request):
         else 0
     )
 
-    # Count completed reading sessions.
     completed_sessions = reading_sessions.filter(
         is_completed=True
     ).count()
 
-    # Count total reading sessions.
     total_sessions = reading_sessions.count()
 
-    # Retrieve this child's word records.
     word_records = ReadingWordRecord.objects.filter(
         attempt__session__child=child
     )
 
-    # Count distinct difficult words.
     difficult_words = word_records.filter(
         was_difficult=True
     ).values("word").distinct().count()
 
-    # Count distinct words that received assistance.
     assisted_words = word_records.filter(
         received_assistance=True
     ).values("word").distinct().count()
 
-    # Get the most recent reading accuracy records.
     accuracy_history = reading_attempts.filter(
         accuracy__isnull=False
     ).select_related(
         "session__story"
     ).order_by("-completed_at")[:10]
 
-    # Prepare the report page context.
     context = {
         "child": child,
         "reading_sessions": reading_sessions,
+        "comprehension_results": comprehension_results,
         "average_accuracy": average_accuracy,
         "completed_sessions": completed_sessions,
         "total_sessions": total_sessions,

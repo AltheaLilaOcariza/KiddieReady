@@ -48,6 +48,12 @@ class ReadingAttempt(models.Model):
 
     expected_word_count = models.PositiveIntegerField(default=0)
     recognized_word_count = models.PositiveIntegerField(default=0)
+    
+    duration_seconds = models.PositiveIntegerField(
+    default=0,
+    help_text='Time spent reading this attempt in seconds.'
+    
+    )
 
     accuracy = models.PositiveSmallIntegerField(
         null=True,
@@ -88,3 +94,54 @@ class ReadingWordRecord(models.Model):
 
     def __str__(self):
         return f'{self.word} - {self.attempt.session.child.name}'
+    
+
+class ReadingErrorRecord(models.Model):
+    attempt = models.ForeignKey(
+        ReadingAttempt,
+        on_delete=models.CASCADE,
+        related_name='reading_errors'
+    )
+
+    expected_word = models.CharField(max_length=100)
+    recognized_word = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    error_type = models.CharField(
+        max_length=30,
+        default='possible_mismatch'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return (
+            f'{self.expected_word} - '
+            f'{self.attempt.session.child.name}'
+        )
+
+
+class UncertainRecognitionRecord(models.Model):
+    attempt = models.ForeignKey(
+        ReadingAttempt,
+        on_delete=models.CASCADE,
+        related_name='uncertain_recognitions'
+    )
+
+    recognized_text = models.TextField(blank=True)
+
+    confidence = models.FloatField(
+        null=True,
+        blank=True
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return (
+            f'Uncertain recognition - '
+            f'{self.attempt.session.child.name}'
+        )
+

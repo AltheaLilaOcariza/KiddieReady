@@ -1,3 +1,4 @@
+
 /* =========================================
    KIDDIEREADY - READING REPORT
 ========================================= */
@@ -124,7 +125,8 @@ body {
 /* SECTION HEADINGS */
 
 .history-section,
-.accuracy-section {
+.accuracy-section,
+.comprehension-section {
     background: white;
     padding: 28px;
     border-radius: 20px;
@@ -133,7 +135,8 @@ body {
 }
 
 .history-section h2,
-.accuracy-section h2 {
+.accuracy-section h2,
+.comprehension-section h2 {
     color: #5149b5;
     font-size: 22px;
     margin-bottom: 22px;
@@ -188,6 +191,69 @@ body {
 .status.in-progress {
     background: #fff3d9;
     color: #a66a13;
+}
+
+/* COMPREHENSION RESULTS */
+
+.comprehension-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.comprehension-card {
+    background: #f8f7ff;
+    border: 1px solid #eceaff;
+    padding: 20px;
+    border-radius: 14px;
+    transition: 0.3s ease;
+}
+
+.comprehension-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 14px rgba(91, 85, 199, 0.08);
+}
+
+.comprehension-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 12px;
+}
+
+.comprehension-details strong {
+    color: #45416f;
+    font-size: 16px;
+}
+
+.comprehension-score {
+    background: #e9e7ff;
+    color: #625bd3;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.comprehension-percentage {
+    color: #23834e;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.comprehension-card > p {
+    color: #85859a;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.comprehension-card .comprehension-session {
+    color: #625bd3;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 /* ACCURACY HISTORY */
@@ -303,7 +369,8 @@ body {
     }
 
     .history-section,
-    .accuracy-section {
+    .accuracy-section,
+    .comprehension-section {
         padding: 20px;
     }
 
@@ -313,5 +380,17 @@ body {
 
     .accuracy-details strong {
         font-size: 13px;
+    }
+
+    .comprehension-details {
+        align-items: flex-start;
+    }
+
+    .comprehension-details strong {
+        font-size: 14px;
+    }
+
+    .comprehension-score {
+        font-size: 12px;
     }
 }
