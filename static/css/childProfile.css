@@ -1,24 +1,26 @@
-@import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap');
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
 /* ==========================================================
-   KiddieReady – "Who's Learning Today?" (child profile select)
-   Layout: white header / ombre main panel / white footer
+   KiddieReady – Child Profile Selection
+   Theme: Green / White / Soft Green Gradient
    ========================================================== */
 
 :root {
-    --kr-bg: #f1f7f8;
+    --page-bg: #f1f7f8;
+    --page-bg-2: #a6ff75;
+    --card: #ffffff;
     --green: #7dcc4c;
     --green-dark: #65b936;
-    --card: #ffffff;
-    --card-hover: #c2e3b6;
+    --green-soft: #f4ffdf;
+    --green-soft-hover: #c2e3b6;
     --avatar: #64bd00;
-    --avatar-bg: #f4ffdf;
+    --text-green: #2f6b1a;
     --muted: #52783c;
     --danger: #a33b32;
-    --ombre-green: #a6ff75;
-    --ombre-blue: #83c3ff;
-    --banner: #81d155;
-    --text-green: #2f6b1a;   /* darker green for text on the ombre */
+
+    --shadow-sm: 0 4px 14px rgba(100, 189, 0, 0.10);
+    --shadow-md: 0 12px 28px rgba(100, 189, 0, 0.18);
 }
 
 *,
@@ -33,15 +35,16 @@ body {
     display: flex;
     flex-direction: column;
     font-family: 'Poppins', sans-serif;
-    background: linear-gradient(160deg, var(--kr-bg), var(--ombre-green));
+    color: var(--muted);
+    background: linear-gradient(160deg, var(--page-bg), var(--page-bg-2));
     background-attachment: fixed;
 }
 
-/* ---------- Header (white) ---------- */
+/* ---------- Header ---------- */
 .profile-header {
     min-height: 100px;
-    padding: 10px 12px 10px 35px;
-    background-color: var(--banner);
+    padding: 10px 60px;
+    background-color: #81d155;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -56,33 +59,32 @@ body {
 
 .logout-button {
     border: none;
-    border-radius: 14px;
-    padding: 9px 22px;
+    border-radius: 999px;
+    padding: 12px 28px;
     background-color: #ffffff;
-    color: #3f8a1f;
+    color: var(--text-green);
     font: inherit;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
-    text-transform: uppercase;
-    text-decoration: none;
     cursor: pointer;
-    transition: background-color 0.15s ease;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .logout-button:hover {
     background-color: var(--text-green);
     color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
 }
 
-.save-button:hover {
-    background-color: var(--green-dark);
+.logout-button:active {
+    transform: translateY(0);
 }
 
-/* ---------- Main (transparent, so the body ombre shows through) ---------- */
+/* ---------- Main ---------- */
 .profile-main {
     flex: 1;
-    padding: 20px 35px 60px;
-    background: transparent;
+    padding: 50px 35px 70px;
 }
 
 .profile-section {
@@ -95,25 +97,23 @@ body {
 .profile-section h1 {
     margin: 0;
     color: var(--text-green);
-    text-shadow: none;
-    font-family: 'Comic Neue', cursive;
-    font-size: 42px;
+    font-size: 40px;
     font-weight: 700;
     line-height: 1.2;
 }
 
 .subtitle {
-    margin: 12px 0 50px;
-    color: var(--text-green);
+    margin: 10px 0 70px;
+    color: var(--muted);
     font-size: 16px;
-    font-weight: 500;
+    font-weight: 400;
 }
 
-/* ---------- Profile cards (centered) ---------- */
+/* ---------- Profile Cards ---------- */
 .profile-grid {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;        /* centers the Add profile card and any child cards */
+    justify-content: center;
     align-items: flex-start;
     gap: 40px;
     max-width: 950px;
@@ -124,48 +124,47 @@ body {
 .add-profile-card {
     position: relative;
     display: block;
-    flex: 0 0 200px;                /* fixed card width */
-    min-height: 108px;
-    margin-top: 70px;               /* room for the avatar that sticks out above */
-    border-radius: 15px;
+    flex: 0 0 220px;
+    min-height: 120px;
+    margin-top: 60px;
+    border-radius: 28px;
     background-color: var(--card);
+    box-shadow: var(--shadow-sm);
     color: inherit;
-    text-decoration: none;          /* in case the card is a link */
-    transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .child-card {
-    padding: 42px 12px 15px;
+    padding: 62px 16px 20px;
     text-align: center;
-    cursor: pointer;
 }
 
 .child-card:hover,
 .add-profile-card:not([open]):hover {
-    background-color: var(--card-hover);
-    transform: translateY(-3px);
-    box-shadow: 0 8px 18px rgba(100, 189, 0, 0.18);
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-md);
 }
 
-.child-card:focus-visible,
+.child-card:focus-within,
 .add-profile-card summary:focus-visible,
 .logout-button:focus-visible,
-.parent-dashboard-button:focus-visible,
 .save-button:focus-visible {
-    outline: 3px solid var(--avatar);
+    outline: 3px solid rgba(100, 189, 0, 0.45);
     outline-offset: 3px;
 }
 
+/* ---------- Avatar ---------- */
 .avatar {
     position: absolute;
-    top: -74px;
+    top: -55px;
     left: 50%;
     width: 110px;
     height: 110px;
     transform: translateX(-50%);
-    border: 6px solid var(--avatar);
+    border: 5px solid var(--avatar);
     border-radius: 50%;
-    background-color: var(--avatar-bg);
+    background: linear-gradient(135deg, #ffffff, var(--green-soft));
+    box-shadow: var(--shadow-sm);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -182,17 +181,17 @@ body {
 }
 
 .avatar-body {
-    width: 58px;
-    height: 43px;
+    width: 62px;
+    height: 44px;
     border-radius: 45% 45% 0 0;
     background-color: var(--avatar);
 }
 
 .child-information h2 {
     margin: 0;
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 700;
-    color: #111111;
+    color: var(--text-green);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -204,34 +203,64 @@ body {
     font-size: 13px;
 }
 
+/* ---------- Buttons ---------- */
+.select-button {
+    margin: 14px 0 4px;
+    padding: 10px 26px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #a8e6a1, #72d572);
+    color: #246b24;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #55b957;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.select-button:hover {
+    background: linear-gradient(135deg, #c5f5bd, #8be58b);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(85, 185, 87, 0.30);
+}
+
+.select-button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 0 #55b957;
+}
+
 .delete-button {
-    margin-top: 8px;
-    padding: 2px 6px;
+    margin-top: 6px;
+    padding: 2px 8px;
     border: none;
     background: transparent;
     color: var(--danger);
     font: inherit;
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
+    opacity: 0.8;
 }
 
 .delete-button:hover {
+    opacity: 1;
     text-decoration: underline;
 }
 
-/* ---------- Add profile card ---------- */
+/* ---------- Add Profile Card ---------- */
 .add-profile-card {
     padding: 0;
     text-align: center;
 }
 
 .add-profile-card summary {
-    min-height: 108px;
+    min-height: 120px;
+    border-radius: 28px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 6px;
     list-style: none;
     cursor: pointer;
 }
@@ -241,21 +270,37 @@ body {
 }
 
 .plus-icon {
-    color: #000000;
-    font-size: 34px;
-    font-weight: 700;
-    line-height: 1;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: var(--green-soft);
+    color: var(--text-green);
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 44px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.add-profile-card:not([open]):hover .plus-icon {
+    background-color: var(--green);
+    color: #ffffff;
 }
 
 .add-label {
-    color: var(--muted);
-    font-size: 13px;
+    color: var(--text-green);
+    font-size: 14px;
+    font-weight: 600;
 }
 
-/* Opened form: wider so the fields have room, no hover lift */
+/* ---------- Add Profile Form ---------- */
 .add-profile-card[open] {
     flex-basis: min(420px, 100%);
-    padding: 15px;
+    padding: 22px;
+}
+
+.add-profile-card[open] summary {
+    min-height: 0;
+    margin-bottom: 14px;
 }
 
 .add-profile-form {
@@ -266,8 +311,9 @@ body {
 }
 
 .add-profile-form h2 {
-    margin: 0 0 5px;
-    color: #548e31;
+    margin: 0 0 6px;
+    color: var(--text-green);
+    font-size: 20px;
     text-align: center;
 }
 
@@ -280,10 +326,11 @@ body {
 .add-profile-form input,
 .add-profile-form select {
     width: 100%;
-    padding: 10px;
-    border: 1px solid #b5d8a7;
-    border-radius: 8px;
-    background: #ffffff;
+    padding: 11px 14px;
+    border: 1.5px solid #b5d8a7;
+    border-radius: 14px;
+    background: #fbfff8;
+    color: #3b4635;
     font-family: inherit;
     font-size: 14px;
 }
@@ -292,90 +339,109 @@ body {
 .add-profile-form select:focus {
     outline: none;
     border-color: var(--avatar);
-    box-shadow: 0 0 0 3px rgba(100, 189, 0, 0.2);
+    box-shadow: 0 0 0 4px rgba(100, 189, 0, 0.15);
 }
 
 .save-button {
     margin-top: 8px;
-    padding: 10px;
+    padding: 12px;
     border: none;
-    border-radius: 10px;
+    border-radius: 999px;
     background-color: var(--green);
     color: #ffffff;
     font: inherit;
     font-weight: 700;
     cursor: pointer;
-    transition: background-color 0.15s ease;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.save-button:hover {
+    background-color: var(--green-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
 }
 
 /* ---------- Messages ---------- */
 .messages {
-    margin-bottom: 20px;
+    margin: -40px 0 30px;
 }
 
 .message {
+    display: inline-block;
     margin: 0 0 6px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: var(--green-soft);
     color: var(--text-green);
     font-size: 14px;
+    font-weight: 500;
 }
 
 .empty-message {
-    flex: 0 0 100%;                 /* message takes the full row, the card sits below it */
+    flex: 0 0 100%;
     margin: 0;
-    color: var(--text-green);
+    color: var(--muted);
     text-align: center;
 }
 
-/* ---------- Footer (white) with Parent Dashboard button ---------- */
-.profile-footer {
-    padding: 22px 20px;
-    background-color: #ffffff;
-    text-align: center;
+
+/* Archived Profiles Section */
+.archived-section {
+    margin-top: 50px;
 }
 
-.parent-dashboard-button {
-    display: inline-block;
-    padding: 10px 18px;
+.archived-section h2 {
+    color: #2f6847;
+    margin-bottom: 10px;
+}
+
+.archived-grid {
+    margin-top: 20px;
+}
+
+.archived-card {
+    opacity: 0.85;
+}
+
+.restore-button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
     border: none;
-    border-radius: 14px;
-    background-color: #97e072;
-    color: #3d4a35;
-    font: inherit;
-    font-size: 18px;
-    font-weight: 700;
-    text-decoration: none;
+    border-radius: 8px;
+    background-color: #4b9b68;
+    color: white;
+    font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.15s ease, transform 0.1s ease;
+    transition: background-color 0.2s ease;
 }
 
-.parent-dashboard-button:hover {
-    background-color: #85d45d;
+.restore-button:hover {
+    background-color: #34784d;
 }
 
-.parent-dashboard-button:active {
-    transform: scale(0.98);
-}
+
 
 /* ---------- Mobile ---------- */
 @media (max-width: 600px) {
     .profile-header {
-        padding: 10px 15px;
+        padding: 10px 20px;
     }
 
     .site-logo {
         width: 115px;
     }
 
+    .profile-main {
+        padding: 35px 20px 50px;
+    }
+
     .profile-section h1 {
-        font-size: 32px;
+        font-size: 30px;
     }
 
     .subtitle {
-        margin-bottom: 36px;
-    }
-
-    .profile-main {
-        padding: 25px 20px 45px;
+        margin-bottom: 50px;
     }
 
     .profile-grid {
@@ -387,6 +453,11 @@ body {
         flex-basis: calc(50% - 8px);
     }
 
+    .child-card {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
     .add-profile-card[open] {
         flex-basis: 100%;
     }
@@ -396,32 +467,4 @@ body {
     * {
         transition: none !important;
     }
-}
-
-
-/* Cute Select Profile Button */
-.select-button {
-    background: linear-gradient(135deg, #a8e6a1, #72d572);
-    color: #246b24;
-    border: 2px solid #ffffff;
-    border-radius: 25px;
-    padding: 9px 22px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 4px 0 #55b957;
-    transition: all 0.2s ease;
-    margin: 8px 0;
-}
-
-.select-button:hover {
-    background: linear-gradient(135deg, #c5f5bd, #8be58b);
-    transform: translateY(-3px);
-    box-shadow: 0 7px 0 #55b957;
-}
-
-.select-button:active {
-    transform: translateY(2px);
-    box-shadow: 0 2px 0 #55b957;
 }

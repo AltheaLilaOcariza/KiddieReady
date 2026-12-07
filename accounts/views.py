@@ -92,15 +92,29 @@ def parent_login(request):
     return render(request, "accounts/login.html")
 
 
+
 @login_required
 def child_profiles(request):
-    children = Child.objects.filter(parent=request.user)
+    children = Child.objects.filter(
+        parent=request.user,
+        is_archived=False
+    )
+
+    archived_children = Child.objects.filter(
+        parent=request.user,
+        is_archived=True
+    )
+
     return render(
         request,
         "childProfile.html",
-        {"children": children}
+        {
+            "children": children,
+            "archived_children": archived_children,
+            "active_count": children.count(),
+            "max_children": 3,
+        }
     )
-
 
 
 @login_required
@@ -110,13 +124,14 @@ def add_child(request):
         level = request.POST.get("level", "Level 1").strip()
 
         children_count = Child.objects.filter(
-            parent=request.user
+            parent=request.user,
+            is_archived=False
         ).count()
 
-        if children_count >= 2:
+        if children_count >= 3:
             messages.error(
                 request,
-                "You can only create up to 2 child profiles."
+                "You can only have up to 3 active child profiles."
             )
 
         elif not name:
@@ -131,6 +146,7 @@ def add_child(request):
                 name=name,
                 level=level
             )
+
             messages.success(
                 request,
                 "Child profile added successfully."
@@ -139,19 +155,62 @@ def add_child(request):
     return redirect("child_profiles")
 
 
-
 @login_required
-def delete_child(request, child_id):
+def archive_child(request, child_id):
     if request.method == "POST":
         child = get_object_or_404(
             Child,
             id=child_id,
-            parent=request.user
+            parent=request.user,
+            is_archived=False
         )
-        child.delete()
-        messages.success(request, "Child profile deleted.")
+
+        child.is_archived = True
+        child.save(update_fields=["is_archived"])
+
+        # Clear the selected child if this profile was active
+        if request.session.get("selected_child_id") == child.id:
+            request.session.pop("selected_child_id", None)
+
+        messages.success(
+            request,
+            f"{child.name}'s profile has been archived."
+        )
 
     return redirect("child_profiles")
+
+
+@login_required
+def restore_child(request, child_id):
+    if request.method == "POST":
+        child = get_object_or_404(
+            Child,
+            id=child_id,
+            parent=request.user,
+            is_archived=True
+        )
+
+        children_count = Child.objects.filter(
+            parent=request.user,
+            is_archived=False
+        ).count()
+
+        if children_count >= 3:
+            messages.error(
+                request,
+                "You already have 3 active profiles. Archive another profile before restoring this one."
+            )
+        else:
+            child.is_archived = False
+            child.save(update_fields=["is_archived"])
+
+            messages.success(
+                request,
+                f"{child.name}'s profile has been restored."
+            )
+
+    return redirect("child_profiles")
+
 
 @login_required
 def select_child(request, child_id):
@@ -159,7 +218,8 @@ def select_child(request, child_id):
         child = get_object_or_404(
             Child,
             id=child_id,
-            parent=request.user
+            parent=request.user,
+            is_archived=False
         )
 
         request.session["selected_child_id"] = child.id
@@ -168,6 +228,7 @@ def select_child(request, child_id):
         return redirect("child_dashboard")
 
     return redirect("child_profiles")
+
 
 @login_required
 def parent_access(request):

@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -18,15 +19,16 @@
 
         <form method="POST" action="{% url 'parent_logout' %}">
             {% csrf_token %}
-            <button type="submit" class="logout-button">LOG OUT</button>
+            <button type="submit" class="logout-button">Log Out</button>
         </form>
     </header>
 
     <!-- Main Content -->
     <main class="profile-main">
-
         <section class="profile-section">
+
             <h1>Who's Learning Today?</h1>
+
             <p class="subtitle">
                 Select a profile to continue or add a new one.
             </p>
@@ -40,7 +42,7 @@
                 </div>
             {% endif %}
 
-            <!-- Child Profiles -->
+            <!-- Active Child Profiles -->
             <div class="profile-grid">
 
                 {% for child in children %}
@@ -57,20 +59,20 @@
 
                             <!-- Select Child -->
                             <form method="POST"
-                                action="{% url 'select_child' child.id %}">
+                                  action="{% url 'select_child' child.id %}">
                                 {% csrf_token %}
                                 <button type="submit" class="select-button">
                                     Select Profile
                                 </button>
                             </form>
 
-                            <!-- Delete Child -->
+                            <!-- Archive Child -->
                             <form method="POST"
-                                action="{% url 'delete_child' child.id %}"
-                                onsubmit="return confirm('Are you sure you want to delete this profile?');">
+                                  action="{% url 'archive_child' child.id %}"
+                                  onsubmit="return confirm('Are you sure you want to archive this profile?');">
                                 {% csrf_token %}
                                 <button type="submit" class="delete-button">
-                                    Delete Profile
+                                    Archive Profile
                                 </button>
                             </form>
                         </div>
@@ -78,49 +80,90 @@
                     </article>
                 {% empty %}
                     <p class="empty-message">
-                        No child profiles yet. Add your first profile!
+                        No active child profiles yet. Add a profile or restore an archived one!
                     </p>
                 {% endfor %}
 
+                <!-- Add Profile Card: Only shown when below the limit -->
+                {% if active_count < max_children %}
+                    <details class="add-profile-card">
+                        <summary>
+                            <span class="plus-icon">+</span>
+                            <span class="add-label">Add profile</span>
+                        </summary>
 
-                <!-- Add Profile Card -->
-                <details class="add-profile-card">
-                    <summary>
-                        <span class="plus-icon">+</span>
-                        <span class="add-label">Add profile</span>
-                    </summary>
+                        <form method="POST"
+                              action="{% url 'add_child' %}"
+                              class="add-profile-form">
+                            {% csrf_token %}
 
-                    <form method="POST"
-                          action="{% url 'add_child' %}"
-                          class="add-profile-form">
-                        {% csrf_token %}
+                            <h2>Add a Child Profile</h2>
 
-                        <h2>Add a Child Profile</h2>
+                            <label for="child-name">Child's Name</label>
+                            <input type="text"
+                                   id="child-name"
+                                   name="name"
+                                   placeholder="Enter child's name"
+                                   maxlength="100"
+                                   required>
 
-                        <label for="child-name">Child's Name</label>
-                        <input type="text"
-                               id="child-name"
-                               name="name"
-                               placeholder="Enter child's name"
-                               maxlength="100"
-                               required>
+                            <label for="child-level">Learning Level</label>
+                            <select id="child-level" name="level">
+                                <option value="Level 1">Level 1</option>
+                                <option value="Level 2">Level 2</option>
+                                <option value="Level 3">Level 3</option>
+                            </select>
 
-                        <label for="child-level">Learning Level</label>
-                        <select id="child-level" name="level">
-                            <option value="Level 1">Level 1</option>
-                            <option value="Level 2">Level 2</option>
-                            <option value="Level 3">Level 3</option>
-                        </select>
-
-                        <button type="submit" class="save-button">
-                            Save Profile
-                        </button>
-                    </form>
-                </details>
+                            <button type="submit" class="save-button">
+                                Save Profile
+                            </button>
+                        </form>
+                    </details>
+                {% endif %}
 
             </div>
-        </section>
 
+            <!-- Archived Child Profiles -->
+            {% if archived_children %}
+                <section class="archived-section">
+
+                    <h2>Archived Profiles</h2>
+                    <p class="subtitle">
+                        These profiles are saved and can be restored anytime.
+                    </p>
+
+                    <div class="profile-grid archived-grid">
+
+                        {% for child in archived_children %}
+                            <article class="child-card archived-card">
+
+                                <div class="avatar">
+                                    <div class="avatar-head"></div>
+                                    <div class="avatar-body"></div>
+                                </div>
+
+                                <div class="child-information">
+                                    <h2>{{ child.name }}</h2>
+                                    <p>{{ child.level }}</p>
+
+                                    <!-- Restore Child -->
+                                    <form method="POST"
+                                          action="{% url 'restore_child' child.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="restore-button">
+                                            Restore Profile
+                                        </button>
+                                    </form>
+                                </div>
+
+                            </article>
+                        {% endfor %}
+
+                    </div>
+                </section>
+            {% endif %}
+
+        </section>
     </main>
 
 </body>
