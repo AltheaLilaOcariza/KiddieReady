@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -9,6 +10,7 @@
 
     <link rel="stylesheet" href="{% static 'css/child_mode.css' %}">
     <link rel="stylesheet" href="{% static 'stories/css/story_reader.css' %}">
+    <link rel="stylesheet" href="{% static 'stories/css/story_reader_modal.css' %}">
 </head>
 
 <body
@@ -25,8 +27,7 @@
         class="reader-back"
         id="exitReader"
     >
-        <span class="exit-arrow">←</span>
-        <span>Exit</span>
+        <span class="exit-arrow">← Exit</span>
     </a>
 
     <div class="reader-title">
@@ -42,8 +43,10 @@
     data-attempt-url="{% url 'save_reading_attempt' story.id %}"
     data-assistance-url="{% url 'save_reading_assistance' story.id %}"
     data-complete-url="{% url 'complete_reading_session' story.id %}"
+    data-quiz-url="{% url 'assessment_quiz' story.id %}"
+    data-dashboard-url="{% url 'child_dashboard' %}"
+    data-has-quiz="{{ has_quiz|yesno:'true,false' }}"
 >
-    <!-- CSRF token for reading session requests -->
     <form id="readingSessionForm" hidden>
         {% csrf_token %}
     </form>
@@ -73,6 +76,7 @@
                 class="story-page {% if forloop.first %}active{% endif %}"
                 data-page="{{ forloop.counter }}"
                 data-page-id="{{ page.id }}"
+                {% if page.narration_audio %}data-narration-audio="{{ page.narration_audio.url }}"{% endif %}
             >
                 {% if page.illustration %}
                     <img
@@ -85,14 +89,15 @@
             </div>
             {% endfor %}
 
-            <!-- Pause button on illustration -->
+            <!-- Volume button on illustration -->
             <button
                 type="button"
-                id="pauseReader"
-                class="pause-button"
-                aria-label="Pause reading"
+                id="volumeButton"
+                class="pause-button volume-button"
+                aria-label="Mute narration"
+                title="Mute narration"
             >
-                II
+                🔊
             </button>
 
         </div>
@@ -112,12 +117,11 @@
                             <p class="story-sentence" tabindex="0">
                                 {{ sentence.content }}
                             </p>
-
                             <button
                                 type="button"
                                 class="sentence-speak-button"
-                                aria-label="Read this sentence aloud"
-                                title="Read aloud"
+                                aria-label="Play this page's recorded narration"
+                                title="Play page narration"
                             >
                                 <span aria-hidden="true">🔊</span>
                             </button>
@@ -193,7 +197,6 @@
 
             </div>
 
-            <!-- Microphone listening status -->
             <p
                 id="listeningStatus"
                 class="mic-status"
@@ -202,20 +205,9 @@
                 Ready when you are! 🌟
             </p>
 
-            <!-- Recognized speech transcript -->
-            <div
-                id="recognizedText"
-                class="recognized-text"
-                aria-live="polite"
-            >
-                Your recognized words will appear here.
-            </div>
-
+            <span id="recognizedText" class="visually-hidden" aria-live="off"></span>
         </div>
-        <!-- End of reader-content -->
-
     </section>
-    <!-- End of reader-card -->
 
     {% else %}
 
@@ -225,8 +217,97 @@
     </section>
 
     {% endif %}
-
 </main>
+
+<dialog
+    class="reader-modal"
+    id="readerModal"
+    aria-labelledby="readerModalTitle"
+    data-finish-image="{% static 'img/kiddie.png' %}"
+    data-exit-image="{% static 'img/kid.png' %}"
+>
+    <div class="reader-modal-content">
+        <img
+            class="reader-modal-logo"
+            src="{% static 'img/kiddieReady-icon.png' %}"
+            alt="KiddieReady"
+        >
+        <div class="reader-modal-art">
+            <span class="reader-modal-sparkle sparkle-one" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10z" fill="currentColor"/>
+                </svg>
+            </span>
+            <span class="reader-modal-sparkle sparkle-two" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <img id="readerModalArt" src="{% static 'img/kiddie.png' %}" alt="">
+        </div>
+        <p class="reader-modal-eyebrow" id="readerModalEyebrow"></p>
+        <h2 id="readerModalTitle"></h2>
+        <p id="readerModalMessage"></p>
+        <div class="reader-modal-actions">
+
+            <!-- Take the quiz (lightbulb) -->
+            <a class="reader-modal-button primary" id="readerModalQuiz" href="#" hidden>
+                <span class="reader-modal-button-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M9 18h6M10 21h4"/>
+                        <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>
+                    </svg>
+                </span>
+                <span>Take the quiz</span>
+            </a>
+
+            <!-- Read another story (open book) -->
+            <a class="reader-modal-button" id="readerModalDashboard" href="#" hidden>
+                <span class="reader-modal-button-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M2 5.5A1.5 1.5 0 0 1 3.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H2z"/>
+                        <path d="M22 5.5A1.5 1.5 0 0 0 20.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h8z"/>
+                    </svg>
+                </span>
+                <span>Read another story</span>
+            </a>
+
+            <!-- Try this story again (rotate arrow) -->
+            <button class="reader-modal-button" id="readerModalRetry" type="button" hidden>
+                <span class="reader-modal-button-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                </span>
+                <span>Try this story again</span>
+            </button>
+
+            <!-- Exit reader (door with arrow) -->
+            <a class="reader-modal-button primary" id="readerModalExit" href="#" hidden>
+                <span class="reader-modal-button-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <path d="M16 17l5-5-5-5"/>
+                        <path d="M21 12H9"/>
+                    </svg>
+                </span>
+                <span>Exit reader</span>
+            </a>
+
+            <!-- Keep reading (right arrow) -->
+            <button class="reader-modal-button secondary" id="readerModalStay" type="button">
+                <span>Keep reading</span>
+                <span class="reader-modal-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+                </span>
+            </button>
+
+        </div>
+    </div>
+</dialog>
 
 <script src="{% static 'stories/js/story_reader.js' %}"></script>
 

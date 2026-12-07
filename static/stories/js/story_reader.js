@@ -6,9 +6,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const previousButton = document.getElementById("previousPage");
     const nextButton = document.getElementById("nextPage");
-    const pauseButton = document.getElementById("pauseReader");
+    const volumeButton = document.getElementById("volumeButton");
 
     const progressFill = document.getElementById("progressFill");
+    const progressTrack = document.getElementById("progressTrack");
     const pageCounter = document.getElementById("pageCounter");
 
     const micButton = document.getElementById("microphoneButton");
@@ -16,6 +17,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const micStatus = document.getElementById("listeningStatus");
     const recognitionPopup = document.getElementById("recognitionPopup");
     const sentenceDisplay = document.getElementById("sentenceDisplay");
+    const exitButton = document.getElementById("exitReader");
+    const readerModal = document.getElementById("readerModal");
+    const readerModalArt = document.getElementById("readerModalArt");
+    const readerModalEyebrow = document.getElementById("readerModalEyebrow");
+    const readerModalTitle = document.getElementById("readerModalTitle");
+    const readerModalMessage = document.getElementById("readerModalMessage");
+    const readerModalQuiz = document.getElementById("readerModalQuiz");
+    const readerModalDashboard = document.getElementById("readerModalDashboard");
+    const readerModalRetry = document.getElementById("readerModalRetry");
+    const readerModalExit = document.getElementById("readerModalExit");
+    const readerModalStay = document.getElementById("readerModalStay");
+
+    let readingSessionId = null;
+    let readingSessionCompleted = false;
+    let microphoneStream = null;
+    let pageNarrationAudio = null;
 
     let popupTimeout = null;
 
@@ -51,15 +68,153 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 3800);
     }
 
-    const exitButton = document.getElementById("exitReader");
+    // Automatically play each page's narration only once per reader visit.
+    // Manual sentence/speaker clicks can still replay the narration anytime.
+    const pagesWithPlayedNarration = new Set();
+
+    function stopPageNarration() {
+        if (!pageNarrationAudio) return;
+        pageNarrationAudio.pause();
+        pageNarrationAudio.currentTime = 0;
+        pageNarrationAudio = null;
+    }
+
+    function playPageNarration(pageIndex, automatic = false) {
+        const audioUrl = storyPages[pageIndex]?.dataset.narrationAudio;
+
+        // Do not automatically replay a page that has already played.
+        if (automatic && pagesWithPlayedNarration.has(pageIndex)) {
+            return;
+        }
+
+        stopPageNarration();
+
+        // Recorded narration replaces AI/browser TTS for story paragraphs.
+        if (!audioUrl) {
+            if (!automatic) {
+                showRecognitionPopup('No recorded narration is available for this page yet. 💛');
+            }
+            return;
+        }
+
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
+
+        pageNarrationAudio = new Audio(audioUrl);
+        pageNarrationAudio.preload = "auto";
+        pageNarrationAudio.muted = isMuted;
+
+        const audioBeingPlayed = pageNarrationAudio;
+
+        audioBeingPlayed.play()
+            .then(() => {
+                // Mark the page only after the browser successfully starts playback.
+                pagesWithPlayedNarration.add(pageIndex);
+            })
+            .catch(error => {
+                console.error("Page narration playback error:", error);
+
+                if (!automatic) {
+                    showRecognitionPopup('I could not play the narration. Please try again. 💛');
+                } else {
+                    console.info(
+                        "Automatic narration may be blocked until the child interacts with the page."
+                    );
+                }
+            });
+    }
+
+    function showReaderModal(title, message) {
+        readerModalTitle.textContent = title;
+        readerModalMessage.textContent = message;
+        readerModal.showModal();
+    }
+
+    function showExitModal() {
+        readerModalEyebrow.textContent = "BEFORE YOU GO";
+        readerModalArt.src = readerModal.dataset.exitImage;
+        readerModalQuiz.hidden = true;
+        readerModalDashboard.hidden = true;
+        readerModalRetry.hidden = true;
+        readerModalExit.hidden = false;
+        readerModalStay.textContent = "Keep reading";
+
+        const exitUrl = new URL(exitButton.href);
+        if (readingSessionId) {
+            exitUrl.searchParams.set("reading_session_id", readingSessionId);
+        }
+        readerModalExit.href = exitUrl.toString();
+
+        showReaderModal(
+            "Leave this story?",
+            "You can come back and keep reading whenever you're ready."
+        );
+    }
+
+    function showFinishModal() {
+        const hasQuiz = reader.dataset.hasQuiz === "true";
+        const canTakeQuiz =
+            hasQuiz && readingSessionCompleted && Boolean(readingSessionId);
+
+        readerModalEyebrow.textContent = "STORY COMPLETE";
+        readerModalArt.src = readerModal.dataset.finishImage;
+        readerModalQuiz.hidden = !canTakeQuiz;
+        readerModalDashboard.hidden = false;
+        readerModalRetry.hidden = false;
+        readerModalExit.hidden = true;
+        readerModalStay.textContent = "Keep reading";
+        readerModalDashboard.href = reader.dataset.dashboardUrl;
+
+        if (canTakeQuiz) {
+            const quizUrl = new URL(reader.dataset.quizUrl, window.location.href);
+            quizUrl.searchParams.set("reading_session_id", readingSessionId);
+            readerModalQuiz.href = quizUrl.toString();
+        }
+
+        let message;
+        if (canTakeQuiz) {
+            message = "You finished reading! Your quiz is ready if you'd like to try it.";
+        } else if (hasQuiz) {
+            message = "Finish reading the last page to unlock this story's quiz. You can try the story again or choose another one.";
+        } else {
+            message = "This story doesn't have a quiz yet. You can try reading it again or choose another story.";
+        }
+
+        showReaderModal("Great job finishing the story!", message);
+    }
+
+    function leaveReader() {
+        stopPageNarration();
+
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
+
+        if (microphoneStream) {
+            microphoneStream.getTracks().forEach(track => track.stop());
+        }
+    }
+
+    if (exitButton) {
+        exitButton.addEventListener("click", event => {
+            event.preventDefault();
+            showExitModal();
+        });
+    }
+
+    readerModalExit.addEventListener("click", leaveReader);
+    readerModalQuiz.addEventListener("click", leaveReader);
+    readerModalDashboard.addEventListener("click", leaveReader);
+    readerModalStay.addEventListener("click", () => readerModal.close());
+    readerModalRetry.addEventListener("click", () => window.location.reload());
 
     if (!reader || storyPages.length === 0) {
         return;
     }
 
     let currentPage = 0;
-    let isPaused = false;
-    let microphoneStream = null;
+    let isMuted = false;
     let hasCompletedRecording = false;
 
     const totalPages = storyPages.length;
@@ -68,10 +223,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // DAY 10 - READING SESSION CONNECTION
     // =====================================
 
-    let readingSessionId = null;
     let readingSessionPromise = null;
     let attemptSaved = false;
-    let readingSessionCompleted = false;
     let recordingStartedAt = null;
 
     // Remember the latest saved attempt for each story page.
@@ -482,11 +635,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     function showPage(index) {
-        if (isPaused) return;
         if (index < 0 || index >= totalPages) return;
 
         currentPage = index;
         hasCompletedRecording = false;
+
+        stopPageNarration();
 
         if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
@@ -520,17 +674,29 @@ document.addEventListener("DOMContentLoaded", () => {
             progressFill.style.width = `${progress}%`;
         }
 
+        if (progressTrack) {
+            progressTrack.setAttribute("aria-valuenow", String(Math.round(progress)));
+        }
+
         if (pageCounter) {
             pageCounter.textContent =
                 `Page ${index + 1} of ${totalPages}`;
         }
 
         previousButton.disabled = index === 0;
-        nextButton.disabled = index === totalPages - 1;
+        nextButton.disabled = false;
+        nextButton.setAttribute(
+            "aria-label",
+            index === totalPages - 1 ? "Finish story" : "Next page"
+        );
 
         document.querySelectorAll(".story-sentence").forEach(sentence => {
             sentence.classList.remove("highlighted");
         });
+
+        // Play this page's recorded narration automatically the first time
+        // the child opens it. Later visits won't trigger another auto-play.
+        playPageNarration(index, true);
     }
 
     previousButton.addEventListener("click", () => {
@@ -538,6 +704,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     nextButton.addEventListener("click", () => {
+        if (currentPage === totalPages - 1) {
+            showFinishModal();
+            return;
+        }
+
         showPage(currentPage + 1);
     });
 
@@ -547,7 +718,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (readerCard) {
         readerCard.addEventListener("click", event => {
-            if (!hasCompletedRecording || isPaused) return;
+            if (!hasCompletedRecording) return;
 
             // Keep sentence audio, help words, and controls working normally.
             if (event.target.closest("button, a, input, textarea, select, .story-sentence")) {
@@ -566,29 +737,30 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Pause / resume
-    pauseButton.addEventListener("click", () => {
-        isPaused = !isPaused;
+    // Volume button: mute/unmute narration without stopping playback.
+    if (volumeButton) {
+        volumeButton.addEventListener("click", () => {
+            isMuted = !isMuted;
 
-        pauseButton.textContent = isPaused ? "▶" : "II";
-        pauseButton.setAttribute(
-            "aria-label",
-            isPaused ? "Resume reading" : "Pause reading"
-        );
+            if (pageNarrationAudio) {
+                pageNarrationAudio.muted = isMuted;
+            }
 
-        previousButton.disabled =
-            isPaused || currentPage === 0;
+            volumeButton.classList.toggle("is-muted", isMuted);
+            volumeButton.setAttribute(
+                "aria-label",
+                isMuted ? "Unmute narration" : "Mute narration"
+            );
+            volumeButton.setAttribute(
+                "title",
+                isMuted ? "Unmute narration" : "Mute narration"
+            );
+        });
+    }
 
-        nextButton.disabled =
-            isPaused || currentPage === totalPages - 1;
-
-        micStatus.textContent = isPaused
-            ? "Reading paused. Take your time! 😊"
-            : "Let's continue reading! 🌟";
-    });
-
-    // Sentence highlighting and browser text-to-speech.
+    // Browser text-to-speech is reserved for reading assistance words.
     function speakSentence(text) {
+        stopPageNarration();
         if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
             showRecognitionPopup("Audio reading is not supported in this browser.");
             return;
@@ -599,6 +771,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const utterance = new SpeechSynthesisUtterance(text.trim());
         utterance.lang = "en-US";
         utterance.rate = 0.85;
+        utterance.volume = isMuted ? 0 : 1;
 
         window.speechSynthesis.speak(utterance);
     }
@@ -619,14 +792,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         sentence.addEventListener("click", () => {
             highlightSentence();
-            speakSentence(sentence.textContent);
+            playPageNarration(currentPage);
         });
 
         sentence.addEventListener("keydown", event => {
             if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
                 highlightSentence();
-                speakSentence(sentence.textContent);
+                playPageNarration(currentPage);
             }
         });
 
@@ -634,7 +807,7 @@ document.addEventListener("DOMContentLoaded", () => {
             speakButton.addEventListener("click", event => {
                 event.stopPropagation();
                 highlightSentence();
-                speakSentence(sentence.textContent);
+                playPageNarration(currentPage);
             });
         }
     });
@@ -743,6 +916,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================== */
 
     const hintButton = document.getElementById("showReadingHint");
+    const hintButtonLabel = hintButton?.querySelector(".reading-assistance-label");
     const readingHint = document.getElementById("readingHint");
 
     // Track words that received assistance on each story page.
@@ -756,7 +930,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (hintButton) {
             hintButton.hidden = true;
-            hintButton.textContent = "💛 Help me read";
+            hintButtonLabel.textContent = "Help me read";
             hintButton.setAttribute("aria-expanded", "false");
         }
 
@@ -835,7 +1009,7 @@ document.addEventListener("DOMContentLoaded", () => {
         isHintOpen = true;
 
         if (hintButton) {
-            hintButton.textContent = "← Back to sentence";
+            hintButtonLabel.textContent = "Back to sentence";
             hintButton.setAttribute("aria-expanded", "true");
         }
     }
@@ -853,7 +1027,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     readingHint.hidden = true;
                 }
 
-                hintButton.textContent = "💛 Help me read";
+                hintButtonLabel.textContent = "Help me read";
                 hintButton.setAttribute("aria-expanded", "false");
 
             } else {
@@ -981,7 +1155,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 clearTimeout(recognitionRestartTimer);
 
                 recognitionRestartTimer = setTimeout(() => {
-                    if (!isListening || userRequestedStop || isPaused) return;
+                    if (!isListening || userRequestedStop) return;
 
                     try {
                         recognition.start();
@@ -1185,13 +1359,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            if (isPaused) {
-                micStatus.textContent =
-                    "Please resume reading first.";
-
-                return;
-            }
-
             // Create the reading session first.
             micButton.disabled = true;
 
@@ -1257,34 +1424,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
-
-    // Exit confirmation
-    exitButton.addEventListener("click", event => {
-        const confirmed = window.confirm(
-            "Do you want to leave this story? 😊"
-        );
-
-        if (!confirmed) {
-            event.preventDefault();
-            return;
-        }
-
-        // Pass the exact reading session to the story detail page.
-        if (readingSessionId) {
-            const exitUrl = new URL(exitButton.href);
-
-            exitUrl.searchParams.set(
-                "reading_session_id",
-                readingSessionId
-            );
-
-            exitButton.href = exitUrl.toString();
-        }
-
-        if (microphoneStream) {
-            microphoneStream.getTracks().forEach(track => track.stop());
-        }
-    });
 
     showPage(0);
 });

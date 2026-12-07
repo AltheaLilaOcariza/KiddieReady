@@ -1,0 +1,443 @@
+/* =====================================
+   READER MODAL (improved)
+   Replace the old "READER MODALS" block in story_reader.css,
+   including the modal rules inside the @media blocks.
+   Works with all themes and dark mode via the child_mode.css variables.
+===================================== */
+
+/* Stop the page from scrolling behind the open modal */
+body:has(dialog.reader-modal[open]) {
+    overflow: hidden;
+}
+
+/* ---------- Dialog shell ---------- */
+
+.reader-modal {
+    width: min(92%, 540px);
+    max-height: min(92vh, 780px);
+    padding: 0;
+    overflow-y: auto;
+    border: 3px solid var(--accent-color);
+    border-radius: 32px;
+    background: var(--card-bg);
+    color: var(--text-color);
+    font-family: inherit;
+    box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.28),
+        0 0 0 8px rgba(255, 255, 255, 0.12);
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+
+    /* open animation */
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+    transition:
+        opacity 0.28s ease,
+        transform 0.32s cubic-bezier(0.2, 1.2, 0.4, 1),
+        overlay 0.28s allow-discrete,
+        display 0.28s allow-discrete;
+}
+
+.reader-modal[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+@starting-style {
+    .reader-modal[open] {
+        opacity: 0;
+        transform: translateY(24px) scale(0.94);
+    }
+}
+
+.reader-modal::backdrop {
+    background: rgba(40, 30, 40, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.28s ease, overlay 0.28s allow-discrete,
+                display 0.28s allow-discrete;
+}
+
+.reader-modal[open]::backdrop {
+    opacity: 1;
+}
+
+@starting-style {
+    .reader-modal[open]::backdrop {
+        opacity: 0;
+    }
+}
+
+/* ---------- Content ---------- */
+
+.reader-modal-content {
+    position: relative;
+    padding: clamp(22px, 5vw, 36px);
+    text-align: center;
+}
+
+/* soft colored header wash behind the logo and artwork */
+.reader-modal-content::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 190px;
+    background: linear-gradient(180deg, var(--soft-bg), transparent);
+    pointer-events: none;
+}
+
+.reader-modal-content > * {
+    position: relative;
+}
+
+.reader-modal-logo {
+    display: block;
+    width: 140px;
+    height: 48px;
+    margin: 0 auto 14px;
+    object-fit: contain;
+}
+
+/* ---------- Artwork ---------- */
+
+.reader-modal-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 170px;
+    margin: 0 auto 22px;
+    overflow: hidden;
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 50% 110%, var(--accent-color) 0%, transparent 65%),
+        var(--soft-bg);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+}
+
+.reader-modal-art img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: min(76%, 300px);
+    height: 160px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.14));
+    animation: modalFloat 3.6s ease-in-out infinite;
+}
+
+.reader-modal-sparkle {
+    position: absolute;
+    color: var(--primary-color);
+    opacity: 0.6;
+    animation: modalTwinkle 2.4s ease-in-out infinite;
+}
+
+.reader-modal-sparkle svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.sparkle-one {
+    top: 18px;
+    left: 12%;
+    width: 24px;
+    height: 24px;
+}
+
+.sparkle-two {
+    right: 12%;
+    bottom: 16px;
+    width: 30px;
+    height: 30px;
+    animation-delay: 1.2s;
+}
+
+@keyframes modalFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+}
+
+@keyframes modalTwinkle {
+    0%, 100% { transform: scale(1) rotate(0deg);  opacity: 0.35; }
+    50%      { transform: scale(1.25) rotate(15deg); opacity: 0.85; }
+}
+
+/* ---------- Text ---------- */
+
+/* Higher specificity than ".reader-modal-content p", so no !important needed */
+.reader-modal-content .reader-modal-eyebrow {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--soft-bg);
+    color: var(--primary-color);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.reader-modal-content .reader-modal-eyebrow:empty {
+    display: none;
+}
+
+.reader-modal-content h2 {
+    margin: 0 0 10px;
+    color: var(--primary-color);
+    font-size: clamp(23px, 3vw, 32px);
+    font-weight: 800;
+    line-height: 1.2;
+    text-wrap: balance;
+}
+
+.reader-modal-content p {
+    margin: 0;
+    color: var(--muted-color);
+    font-size: clamp(15px, 1.8vw, 17px);
+    line-height: 1.6;
+    text-wrap: pretty;
+}
+
+/* ---------- Buttons ---------- */
+
+.reader-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 26px;
+}
+
+.reader-modal-button {
+    display: flex;
+    flex: 1 1 calc(50% - 6px);
+    min-height: 58px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border: 2px solid var(--accent-color);
+    border-radius: 16px;
+    background: var(--soft-bg);
+    color: var(--primary-color);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08);
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        background-color 0.15s ease,
+        filter 0.15s ease;
+}
+
+.reader-modal-button.primary {
+    flex-basis: 100%;
+    min-height: 62px;
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--accent-color), var(--primary-color));
+    color: #fff;
+    font-size: 18px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.16),
+                0 10px 22px rgba(0, 0, 0, 0.12);
+}
+
+.reader-modal-button.secondary {
+    flex-basis: 100%;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted-color);
+    font-weight: 600;
+    box-shadow: none;
+}
+
+.reader-modal-button:hover {
+    transform: translateY(-2px);
+    background-color: var(--accent-color);
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.1);
+}
+
+.reader-modal-button.primary:hover {
+    background-color: transparent;
+    filter: brightness(1.07);
+    box-shadow: 0 7px 0 rgba(0, 0, 0, 0.16),
+                0 14px 26px rgba(0, 0, 0, 0.14);
+}
+
+.reader-modal-button.secondary:hover {
+    transform: none;
+    background-color: var(--soft-bg);
+    color: var(--text-color);
+    box-shadow: none;
+}
+
+.reader-modal-button:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+}
+
+.reader-modal-button.secondary:active {
+    transform: none;
+}
+
+.reader-modal-button:focus-visible {
+    outline: 3px solid var(--primary-color);
+    outline-offset: 3px;
+}
+
+/* SVG icons replace the old emoji; they follow the button's text color */
+.reader-modal-button-icon {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+}
+
+.reader-modal-button-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.reader-modal-arrow {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+}
+
+.reader-modal-arrow svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Dark mode ---------- */
+
+body[data-dark-mode="true"] .reader-modal {
+    border-color: var(--primary-color);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+body[data-dark-mode="true"] .reader-modal-art {
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+
+body[data-dark-mode="true"] .reader-modal-button {
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 650px) {
+    .reader-modal {
+        width: 94%;
+        border-radius: 26px;
+    }
+
+    .reader-modal-content {
+        padding: 22px 18px 20px;
+    }
+
+    .reader-modal-logo {
+        width: 120px;
+        height: 42px;
+        margin-bottom: 10px;
+    }
+
+    .reader-modal-art {
+        min-height: 140px;
+        margin-bottom: 18px;
+    }
+
+    .reader-modal-art img {
+        height: 130px;
+    }
+
+    .reader-modal-actions {
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .reader-modal-button,
+    .reader-modal-button.primary {
+        flex-basis: auto;
+        width: 100%;
+    }
+}
+
+/* ---------- Short landscape screens ---------- */
+
+@media (orientation: landscape) and (max-height: 600px) {
+    .reader-modal {
+        max-height: 94vh;
+    }
+
+    .reader-modal-content {
+        padding: 16px 22px;
+    }
+
+    .reader-modal-logo {
+        display: none;
+    }
+
+    .reader-modal-art {
+        min-height: 100px;
+        margin-bottom: 12px;
+    }
+
+    .reader-modal-art img {
+        height: 90px;
+    }
+
+    .reader-modal-actions {
+        margin-top: 14px;
+    }
+
+    .reader-modal-button,
+    .reader-modal-button.primary {
+        min-height: 48px;
+    }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .reader-modal,
+    .reader-modal::backdrop,
+    .reader-modal-button {
+        transition: none;
+    }
+
+    .reader-modal-art img,
+    .reader-modal-sparkle {
+        animation: none;
+    }
+
+    .reader-modal-button:hover,
+    .reader-modal-button:active {
+        transform: none;
+    }
+}
