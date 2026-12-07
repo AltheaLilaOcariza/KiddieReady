@@ -1,10 +1,17 @@
 :root {
+    /* Original admin colour theme (unchanged) */
     --blue-dark: #0b4db0;
     --blue-header: #bbdcfb;
     --blue-button: #5ca5ff;
     --card-users: #86c4ff;
     --card-apps: #5ca5ff;
     --page-bg: #f3f8f9;
+
+    /* Helpers for the softer look */
+    --blue-soft: #e3f0ff;
+    --blue-soft-hover: #d0e6ff;
+    --shadow-sm: 0 4px 14px rgba(11, 77, 176, 0.10);
+    --shadow-md: 0 12px 28px rgba(11, 77, 176, 0.20);
 }
 
 * {
@@ -15,7 +22,8 @@
 
 body {
     font-family: 'Nunito', sans-serif;
-    background: var(--page-bg);
+    background: linear-gradient(180deg, var(--page-bg) 0%, #e8f2f8 100%);
+    background-attachment: fixed;
     color: var(--blue-dark);
     min-height: 100vh;
     display: flex;
@@ -24,12 +32,15 @@ body {
 
 /* ---------- Header ---------- */
 .topbar {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: space-between;
     background: var(--blue-header);
-    border: 2px solid var(--blue-dark);
-    padding: 8px 20px;
+    border: none;
+    box-shadow: 0 2px 16px rgba(11, 77, 176, 0.15);
+    padding: 8px 40px;
 }
 
 .brand {
@@ -48,18 +59,28 @@ body {
     font-size: 2rem;
 }
 
+/* Pill button */
 .logout-btn {
     background: var(--blue-button);
     color: #fff;
     font-weight: 800;
     font-size: 0.85rem;
+    letter-spacing: 0.03em;
     text-decoration: none;
-    padding: 8px 16px;
-    border-radius: 10px;
+    padding: 11px 26px;
+    border-radius: 999px;
+    box-shadow: 0 4px 10px rgba(11, 77, 176, 0.18);
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .logout-btn:hover {
     background: var(--blue-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(11, 77, 176, 0.28);
+}
+
+.logout-btn:active {
+    transform: translateY(0);
 }
 
 /* ---------- Layout ---------- */
@@ -70,36 +91,56 @@ body {
 
 /* ---------- Sidebar ---------- */
 .sidebar {
-    width: 160px;
-    border-right: 2px solid var(--blue-button);
-    padding: 30px 20px;
+    width: 230px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border: none;
+    box-shadow: 4px 0 20px rgba(11, 77, 176, 0.08);
+    padding: 30px 18px;
 }
 
 .sidebar ul {
     list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .sidebar li:not(:last-child) {
-    border-bottom: 1.5px solid var(--blue-dark);
+    border-bottom: none;
 }
 
 .sidebar a {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 14px 0;
+    gap: 14px;
+    padding: 13px 18px;
+    border-radius: 999px;
     color: var(--blue-dark);
     font-weight: 800;
     font-size: 0.95rem;
     text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .sidebar a:hover {
-    opacity: 0.7;
+    opacity: 1;
+    background: var(--blue-button);
+    color: #ffffff;
+    transform: translateX(4px);
+    box-shadow: 0 6px 14px rgba(92, 165, 255, 0.40);
 }
 
 .sidebar i {
-    font-size: 1.3rem;
+    width: 24px;
+    text-align: center;
+    font-size: 1.15rem;
+}
+
+.sidebar a:focus-visible,
+.logout-btn:focus-visible {
+    outline: 3px solid rgba(11, 77, 176, 0.4);
+    outline-offset: 3px;
 }
 
 /* ---------- Main content ---------- */
@@ -116,33 +157,91 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: 216px;
-    height: 100px;
-    padding: 0 24px;
-    border-radius: 20px;
+    width: 240px;
+    height: 120px;
+    padding: 0 28px;
+    border-radius: 28px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-md);
 }
 
 .stat-label {
     font-weight: 800;
     font-size: 1rem;
-    line-height: 1.2;
+    line-height: 1.3;
 }
 
 .stat-number {
     font-size: 3.5rem;
     font-weight: 800;
+    line-height: 1;
 }
 
 .stat-users {
-    background: var(--card-users);
+    background: linear-gradient(135deg, #a3d3ff, var(--card-users));
     color: var(--blue-dark);
 }
 
 .stat-apps {
-    background: var(--card-apps);
+    background: linear-gradient(135deg, #7ab8ff, var(--card-apps));
     color: #fff;
 }
 
 .stat-apps .stat-label {
     color: var(--blue-dark);
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 760px) {
+    .topbar {
+        padding: 8px 16px;
+    }
+
+    .brand {
+        gap: 10px;
+    }
+
+    .brand img {
+        height: 50px;
+    }
+
+    .brand h1 {
+        font-size: 1.2rem;
+    }
+
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 12px;
+        box-shadow: 0 4px 14px rgba(11, 77, 176, 0.08);
+    }
+
+    .sidebar ul {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .sidebar a {
+        padding: 10px 16px;
+        font-size: 0.85rem;
+    }
+
+    .content {
+        padding: 25px 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
 }

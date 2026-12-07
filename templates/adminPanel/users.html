@@ -1,8 +1,8 @@
+
 {% extends "adminPanel/base.html" %}
 {% load static %}
 
 {% block title %}Users{% endblock %}
-
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/users.css' %}">
@@ -10,23 +10,152 @@
 <div class="users-page">
   <h2 class="page-title">Users</h2>
 
+  {% if messages %}
+    <div class="admin-messages">
+      {% for message in messages %}
+        <p class="{{ message.tags }}">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Users List -->
   <section class="users-card">
-    <table class="users-table">
+
+    <div class="users-header">
+      <h3>Registered Users</h3>
+
+      <form method="GET" class="role-filter">
+        <label for="role">Filter by Role:</label>
+        <select name="role" id="role" onchange="this.form.submit()">
+          <option value="" {% if not selected_role %}selected{% endif %}>
+            Select
+          </option>
+          <option value="parent" {% if selected_role == "parent" %}selected{% endif %}>
+            Parent
+          </option>
+          <option value="admin" {% if selected_role == "admin" %}selected{% endif %}>
+            Admin
+          </option>
+        </select>
+      </form>
+    </div>
+
+    <div class="table-container">
+      <table class="users-table">
         <thead>
-      <tr>
-        <th>Name</th>
-        <th>No. of Profiles</th>
-        <th>Date Joined</th>
-      </tr>
-    </thead>
-    <tbody>
-      {# Placeholder rows: replace with a loop over the users once the database is ready #}
-      <tr><td>Ic Catagcatag</td><td>0</td><td>mm/dd/yyyy</td></tr>
-      <tr><td>Kristine Junsay</td><td>1</td><td>mm/dd/yyyy</td></tr>
-      <tr><td>Erryka Garcia</td><td>2</td><td>mm/dd/yyyy</td></tr>
-      <tr><td>Althea Ocariza</td><td>1</td><td>mm/dd/yyyy</td></tr>
-    </tbody>
-    </table>
+          <tr>
+            <th>Role</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>No. of Profiles</th>
+            <th>Date Joined</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td>
+              {% if user.is_staff %}
+                <span class="role-badge admin-badge">Admin</span>
+              {% else %}
+                <span class="role-badge parent-badge">Parent</span>
+              {% endif %}
+            </td>
+
+            <td>
+              {% if user.get_full_name %}
+                {{ user.get_full_name }}
+              {% else %}
+                {{ user.username }}
+              {% endif %}
+            </td>
+
+            <td>{{ user.email|default:"—" }}</td>
+
+            <td>
+              {% if user.is_staff %}
+                —
+              {% else %}
+                {{ user.profile_count }}
+              {% endif %}
+            </td>
+
+            <td>{{ user.date_joined|date:"m/d/Y" }}</td>
+          </tr>
+
+          {% empty %}
+          <tr>
+            <td colspan="5" class="empty-state">
+              No registered users found.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </section>
+
+  <!-- Add Admin -->
+  {% if request.user.is_superuser %}
+  <section class="add-admin-card">
+    <h3>Add Admin</h3>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label for="name">Name</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          value="{{ request.POST.name|default:'' }}"
+          placeholder="Enter admin name"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          value="{{ request.POST.email|default:'' }}"
+          placeholder="Enter email address"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Enter password"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+        <input
+          type="password"
+          id="confirm_password"
+          name="confirm_password"
+          placeholder="Confirm password"
+          required
+        >
+      </div>
+
+      <button type="submit" class="confirm-btn">
+        Confirm
+      </button>
+    </form>
+  </section>
+  {% endif %}
+
 </div>
 {% endblock %}

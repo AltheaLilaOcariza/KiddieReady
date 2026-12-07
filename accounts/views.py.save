@@ -1,0 +1,340 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.models import User
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.contrib.auth.hashers import make_password
+from django.contrib.auth.hashers import check_password
+
+from .models import Child, ParentSecurity, ChildPreferences
+
+def register(request):
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        email = request.POST.get("email", "").strip()
+        password = request.POST.get("password", "")
+        confirm_password = request.POST.get("confirm_password", "")
+        parent_pin = request.POST.get("parent_pin", "")
+        confirm_parent_pin = request.POST.get("confirm_parent_pin", "")
+
+        if not username or not email or not password or not confirm_password:
+            messages.error(request, "Please complete all fields.")
+
+        elif User.objects.filter(username=username).exists():
+            messages.error(request, "Username already exists.")
+
+        elif User.objects.filter(email=email).exists():
+            messages.error(request, "Email is already registered.")
+
+        elif password != confirm_password:
+            messages.error(request, "Passwords do not match.")
+
+        elif not parent_pin.isdigit() or not 4 <= len(parent_pin) <= 6:
+            messages.error(
+                request,
+                "Parent PIN must contain 4 to 6 digits."
+            )
+
+        elif parent_pin != confirm_parent_pin:
+            messages.error(request, "Parent PINs do not match.")
+
+        else:
+            try:
+                validate_password(password)
+
+                user = User.objects.create_user(
+                    username=username,
+                    email=email,
+                    password=password
+                )
+
+                ParentSecurity.objects.create(
+                    parent=user,
+                    pin=make_password(parent_pin)
+                )
+
+                login(request, user)
+                return redirect("child_profiles")
+
+            except ValidationError as error:
+                for message in error.messages:
+                    messages.error(request, message)
+
+    return render(
+        request,
+        "accounts/register.html",
+        {
+            "username": request.POST.get("username", ""),
+            "email": request.POST.get("email", ""),
+        }
+    )
+
+
+
+def parent_login(request):
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+
+        user = authenticate(
+            request,
+            username=username,
+            password=password
+        )
+
+        if user is not None:
+            login(request, user)
+
+            # Admin and Superuser go to Admin Dashboard
+            if user.is_staff:
+                return redirect("adminDashboard")
+
+            # Regular Parent goes to Child Profiles
+            return redirect("child_profiles")
+
+        messages.error(request, "Invalid username or password.")
+
+    return render(request, "accounts/login.html")
+
+
+
+@login_required
+def child_profiles(request):
+    children = Child.objects.filter(
+        parent=request.user,
+        is_archived=False
+    )
+
+    archived_children = Child.objects.filter(
+        parent=request.user,
+        is_archived=True
+    )
+
+    return render(
+        request,
+        "childProfile.html",
+        {
+            "children": children,
+            "archived_children": archived_children,
+            "active_count": children.count(),
+            "max_children": 3,
+        }
+    )
+
+
+@login_required
+def add_child(request):
+    if request.method == "POST":
+        name = request.POST.get("name", "").strip()
+        level = request.POST.get("level", "Level 1").strip()
+
+        children_count = Child.objects.filter(
+            parent=request.user,
+            is_archived=False
+        ).count()
+
+        if children_count >= 3:
+            messages.error(
+                request,
+                "You can only have up to 3 active child profiles."
+            )
+
+        elif not name:
+            messages.error(
+                request,
+                "Please enter the child's name."
+            )
+
+        else:
+            Child.objects.create(
+                parent=request.user,
+                name=name,
+                level=level
+            )
+
+            messages.success(
+                request,
+                "Child profile added successfully."
+            )
+
+    return redirect("child_profiles")
+
+
+@login_required
+def archive_child(request, child_id):
+    if request.method == "POST":
+        child = get_object_or_404(
+            Child,
+            id=child_id,
+            parent=request.user,
+            is_archived=False
+        )
+
+        child.is_archived = True
+        child.save(update_fields=["is_archived"])
+
+        # Clear the selected child if this profile was active
+        if request.session.get("selected_child_id") == child.id:
+            request.session.pop("selected_child_id", None)
+
+        messages.success(
+            request,
+            f"{child.name}'s profile has been archived."
+        )
+
+    return redirect("child_profiles")
+
+
+@login_required
+def restore_child(request, child_id):
+    if request.method == "POST":
+        child = get_object_or_404(
+            Child,
+            id=child_id,
+            parent=request.user,
+            is_archived=True
+        )
+
+        children_count = Child.objects.filter(
+            parent=request.user,
+            is_archived=False
+        ).count()
+
+        if children_count >= 3:
+            messages.error(
+                request,
+                "You already have 3 active profiles. Archive another profile before restoring this one."
+            )
+        else:
+            child.is_archived = False
+            child.save(update_fields=["is_archived"])
+
+            messages.success(
+                request,
+                f"{child.name}'s profile has been restored."
+            )
+
+    return redirect("child_profiles")
+
+
+@login_required
+def select_child(request, child_id):
+    if request.method == "POST":
+        child = get_object_or_404(
+            Child,
+            id=child_id,
+            parent=request.user,
+            is_archived=False
+        )
+
+        request.session["selected_child_id"] = child.id
+        request.session.pop("parent_mode_unlocked", None)
+
+        return redirect("child_dashboard")
+
+    return redirect("child_profiles")
+
+
+@login_required
+def parent_access(request):
+
+    next_page = request.GET.get("next", "")
+
+    if next_page != "reading_report":
+        next_page = ""
+
+    if request.method == "POST":
+        parent_pin = request.POST.get("parent_pin", "")
+
+        security = ParentSecurity.objects.filter(
+            parent=request.user
+        ).first()
+
+        if security and check_password(parent_pin, security.pin):
+            request.session["parent_mode_unlocked"] = True
+
+            if next_page == "reading_report":
+                return redirect("reading_report")
+
+            return redirect("child_profiles")
+
+        messages.error(request, "Incorrect Parent PIN. Please try again.")
+
+    return render(request, "accounts/parent_access.html")
+
+@login_required
+def parent_logout(request):
+    if request.method != "POST":
+        return redirect("child_dashboard")
+
+    if not request.session.get("parent_mode_unlocked"):
+        return redirect("parent_access")
+
+    request.session.pop("parent_mode_unlocked", None)
+    request.session.pop("selected_child_id", None)
+
+    logout(request)
+    return redirect("parent_login")
+
+
+@login_required
+def child_settings(request):
+    selected_child_id = request.session.get("selected_child_id")
+
+    child = get_object_or_404(
+        Child,
+        id=selected_child_id,
+        parent=request.user
+    )
+
+    preferences, created = ChildPreferences.objects.get_or_create(
+        child=child
+    )
+
+    if request.method == "POST":
+        theme = request.POST.get("theme")
+        dark_mode = request.POST.get("dark_mode") == "on"
+        font_family = request.POST.get("font_family")
+        font_size = request.POST.get("font_size")
+        volume = request.POST.get("narration_volume")
+
+        valid_themes = dict(ChildPreferences.THEME_CHOICES)
+        valid_fonts = dict(ChildPreferences.FONT_CHOICES)
+        valid_sizes = dict(ChildPreferences.FONT_SIZE_CHOICES)
+
+        if theme not in valid_themes:
+            messages.error(request, "Please select a valid color theme.")
+        elif font_family not in valid_fonts:
+            messages.error(request, "Please select a valid font.")
+        elif font_size not in valid_sizes:
+            messages.error(request, "Please select a valid font size.")
+        else:
+            try:
+                volume = int(volume)
+
+                if not 0 <= volume <= 100:
+                    raise ValueError
+
+                preferences.theme = theme
+                preferences.dark_mode = dark_mode
+                preferences.font_family = font_family
+                preferences.font_size = font_size
+                preferences.narration_volume = volume
+                preferences.save()
+
+                messages.success(request, "Your settings have been saved!")
+                return redirect("child_dashboard")
+
+            except (TypeError, ValueError):
+                messages.error(request, "Volume must be between 0 and 100.")
+
+    return render(
+        request,
+        "accounts/child_settings.html",
+        {
+            "child": child,
+            "preferences": preferences,
+        }
+    )

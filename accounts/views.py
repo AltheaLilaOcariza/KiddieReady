@@ -5,10 +5,10 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.contrib.auth.hashers import make_password
-from django.contrib.auth.hashers import check_password
+from django.contrib.auth.hashers import make_password, check_password
 
 from .models import Child, ParentSecurity, ChildPreferences
+
 
 def register(request):
     if request.method == "POST":
@@ -32,10 +32,7 @@ def register(request):
             messages.error(request, "Passwords do not match.")
 
         elif not parent_pin.isdigit() or not 4 <= len(parent_pin) <= 6:
-            messages.error(
-                request,
-                "Parent PIN must contain 4 to 6 digits."
-            )
+            messages.error(request, "Parent PIN must contain 4 to 6 digits.")
 
         elif parent_pin != confirm_parent_pin:
             messages.error(request, "Parent PINs do not match.")
@@ -85,12 +82,17 @@ def parent_login(request):
 
         if user is not None:
             login(request, user)
+
+            # Admins and Superusers enter the Admin Dashboard
+            if user.is_staff:
+                return redirect("adminDashboard")
+
+            # Regular Parents enter Child Profiles
             return redirect("child_profiles")
 
         messages.error(request, "Invalid username or password.")
 
     return render(request, "accounts/login.html")
-
 
 
 @login_required
@@ -135,10 +137,7 @@ def add_child(request):
             )
 
         elif not name:
-            messages.error(
-                request,
-                "Please enter the child's name."
-            )
+            messages.error(request, "Please enter the child's name.")
 
         else:
             Child.objects.create(
@@ -168,7 +167,6 @@ def archive_child(request, child_id):
         child.is_archived = True
         child.save(update_fields=["is_archived"])
 
-        # Clear the selected child if this profile was active
         if request.session.get("selected_child_id") == child.id:
             request.session.pop("selected_child_id", None)
 
@@ -232,7 +230,6 @@ def select_child(request, child_id):
 
 @login_required
 def parent_access(request):
-
     next_page = request.GET.get("next", "")
 
     if next_page != "reading_report":
@@ -256,6 +253,7 @@ def parent_access(request):
         messages.error(request, "Incorrect Parent PIN. Please try again.")
 
     return render(request, "accounts/parent_access.html")
+
 
 @login_required
 def parent_logout(request):
@@ -299,10 +297,13 @@ def child_settings(request):
 
         if theme not in valid_themes:
             messages.error(request, "Please select a valid color theme.")
+
         elif font_family not in valid_fonts:
             messages.error(request, "Please select a valid font.")
+
         elif font_size not in valid_sizes:
             messages.error(request, "Please select a valid font size.")
+
         else:
             try:
                 volume = int(volume)
