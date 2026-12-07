@@ -1,5 +1,7 @@
-
 .applications-page {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;             /* centers the whole page block (header + table card) */
     padding: 25px;
 }
 

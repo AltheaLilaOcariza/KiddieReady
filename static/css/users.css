@@ -1,29 +1,33 @@
 /* Users page styles.
-   Page-wide styles (body, top bar, sidebar) live in admin.css. */
+   Page-wide styles (body, top bar, sidebar) live in admin.css.
+   Look matches the Applications page: white card, soft shadow,
+   light-blue header row, Nunito text. */
 
 .users-page {
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: 25px;
 }
 
 .users-page .page-title {
-  font-family: 'Comic Neue', cursive;
+  font-family: 'Nunito', sans-serif;
   font-weight: 700;
-  font-size: 2.2rem;
-  color: var(--blue-dark);
+  font-size: 25px;
+  color: #304b68;
   text-align: center;
-  margin: 0 0 1rem;
+  margin: 0 0 20px;
 }
 
 .users-card {
-  background: var(--blue-header);
-  border-radius: 20px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
   overflow: hidden;
   width: 100%;
-  max-width: 470px;
-  padding-bottom: 2.5rem;
+  max-width: 640px;
+  padding: 24px;
 }
 
 .users-table {
@@ -32,29 +36,263 @@
 }
 
 .users-table thead th {
-  background: var(--card-users);
-  color: #000;
-  font-size: 0.85rem;
-  font-weight: 800;
+  background: #e5f0fc;
+  color: #456482;
+  font-size: 13px;
+  font-weight: 700;
   text-align: center;
-  padding: 0.85rem 0.5rem;
+  padding: 14px;
+}
+
+.users-table thead th:first-child {
+  text-align: left;
+  border-radius: 8px 0 0 8px;
+}
+
+.users-table thead th:last-child {
+  border-radius: 0 8px 8px 0;
 }
 
 .users-table tbody td {
-  color: #1c1c1c;
-  font-size: 0.85rem;
+  color: #53677e;
+  font-size: 13px;
   text-align: center;
-  padding: 1.05rem 0.5rem;
-  border-bottom: 1px solid var(--blue-button);
+  padding: 15px 14px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.users-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .users-table tbody td:first-child {
   text-align: left;
-  padding-left: 3rem;
+  font-weight: 600;
+  color: #304b68;
 }
 
+.users-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.users-table tbody tr:hover {
+  background-color: #f5faff;
+}
+
+
+/* Registered Users Header */
+.users-card {
+  max-width: 1100px;
+}
+
+.users-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.users-header h3,
+.add-admin-card h3 {
+  font-family: 'Nunito', sans-serif;
+  color: #304b68;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Role Filter */
+.role-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.role-filter label {
+  font-size: 13px;
+  color: #53677e;
+  font-weight: 600;
+}
+
+.role-filter select {
+  padding: 9px 12px;
+  border: 1px solid #d5e2f0;
+  border-radius: 7px;
+  background: #f8fbff;
+  color: #304b68;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Table */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.users-table {
+  min-width: 750px;
+}
+
+.users-table thead th:first-child,
+.users-table tbody td:first-child {
+  text-align: center;
+}
+
+/* Role Badges */
+.role-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-badge {
+  background: #e5efff;
+  color: #3565a4;
+}
+
+.parent-badge {
+  background: #e5f7ef;
+  color: #28845b;
+}
+
+.empty-state {
+  text-align: center !important;
+  padding: 25px !important;
+  color: #8292a5 !important;
+}
+
+/* Add Admin Form */
+.add-admin-card {
+  width: 100%;
+  max-width: 1100px;
+  margin-top: 25px;
+  padding: 24px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+}
+
+.add-admin-card h3 {
+  margin-bottom: 20px;
+}
+
+.add-admin-card form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-group label {
+  color: #456482;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #d5e2f0;
+  border-radius: 7px;
+  background: #f8fbff;
+  color: #304b68;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.form-group input:focus {
+  border-color: #58a0c8;
+  box-shadow: 0 0 0 3px rgba(88, 160, 200, 0.12);
+}
+
+.confirm-btn {
+  grid-column: 1 / -1;
+  justify-self: end;
+  padding: 11px 30px;
+  border: none;
+  border-radius: 7px;
+  background: #356b99;
+  color: #ffffff;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.confirm-btn:hover {
+  background: #244f76;
+}
+
+/* Django Messages */
+.admin-messages {
+  width: 100%;
+  max-width: 1100px;
+  margin-bottom: 15px;
+}
+
+.admin-messages p {
+  padding: 12px 15px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.admin-messages .success {
+  background: #e5f7ef;
+  color: #28845b;
+}
+
+.admin-messages .error {
+  background: #fff0f0;
+  color: #c0392b;
+}
+
+/* Responsive Layout */
 @media (max-width: 640px) {
-  .users-table tbody td:first-child {
-    padding-left: 1rem;
+  .users-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .add-admin-card form {
+    grid-template-columns: 1fr;
+  }
+
+  .confirm-btn {
+    grid-column: 1;
+    width: 100%;
+  }
+
+  .add-admin-card {
+    padding: 16px;
+  }
+}
+
+
+@media (max-width: 640px) {
+  .users-page {
+    padding: 15px;
+  }
+
+  .users-card {
+    padding: 16px;
+  }
+
+  .users-table thead th,
+  .users-table tbody td {
+    padding: 12px 8px;
   }
 }

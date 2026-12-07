@@ -5,10 +5,10 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.contrib.auth.hashers import make_password
-from django.contrib.auth.hashers import check_password
+from django.contrib.auth.hashers import make_password, check_password
 
 from .models import Child, ParentSecurity, ChildPreferences
+
 
 def register(request):
     if request.method == "POST":
@@ -32,10 +32,7 @@ def register(request):
             messages.error(request, "Passwords do not match.")
 
         elif not parent_pin.isdigit() or not 4 <= len(parent_pin) <= 6:
-            messages.error(
-                request,
-                "Parent PIN must contain 4 to 6 digits."
-            )
+            messages.error(request, "Parent PIN must contain 4 to 6 digits.")
 
         elif parent_pin != confirm_parent_pin:
             messages.error(request, "Parent PINs do not match.")
@@ -85,6 +82,12 @@ def parent_login(request):
 
         if user is not None:
             login(request, user)
+
+            # Admins and Superusers enter the Admin Dashboard
+            if user.is_staff:
+                return redirect("adminDashboard")
+
+            # Regular Parents enter Child Profiles
             return redirect("child_profiles")
 
         messages.error(request, "Invalid username or password.")
@@ -94,13 +97,26 @@ def parent_login(request):
 
 @login_required
 def child_profiles(request):
-    children = Child.objects.filter(parent=request.user)
+    children = Child.objects.filter(
+        parent=request.user,
+        is_archived=False
+    )
+
+    archived_children = Child.objects.filter(
+        parent=request.user,
+        is_archived=True
+    )
+
     return render(
         request,
         "childProfile.html",
-        {"children": children}
+        {
+            "children": children,
+            "archived_children": archived_children,
+            "active_count": children.count(),
+            "max_children": 3,
+        }
     )
-
 
 
 @login_required
@@ -110,20 +126,18 @@ def add_child(request):
         level = request.POST.get("level", "Level 1").strip()
 
         children_count = Child.objects.filter(
-            parent=request.user
+            parent=request.user,
+            is_archived=False
         ).count()
 
-        if children_count >= 2:
+        if children_count >= 3:
             messages.error(
                 request,
-                "You can only create up to 2 child profiles."
+                "You can only have up to 3 active child profiles."
             )
 
         elif not name:
-            messages.error(
-                request,
-                "Please enter the child's name."
-            )
+            messages.error(request, "Please enter the child's name.")
 
         else:
             Child.objects.create(
@@ -131,6 +145,7 @@ def add_child(request):
                 name=name,
                 level=level
             )
+
             messages.success(
                 request,
                 "Child profile added successfully."
@@ -139,19 +154,61 @@ def add_child(request):
     return redirect("child_profiles")
 
 
-
 @login_required
-def delete_child(request, child_id):
+def archive_child(request, child_id):
     if request.method == "POST":
         child = get_object_or_404(
             Child,
             id=child_id,
-            parent=request.user
+            parent=request.user,
+            is_archived=False
         )
-        child.delete()
-        messages.success(request, "Child profile deleted.")
+
+        child.is_archived = True
+        child.save(update_fields=["is_archived"])
+
+        if request.session.get("selected_child_id") == child.id:
+            request.session.pop("selected_child_id", None)
+
+        messages.success(
+            request,
+            f"{child.name}'s profile has been archived."
+        )
 
     return redirect("child_profiles")
+
+
+@login_required
+def restore_child(request, child_id):
+    if request.method == "POST":
+        child = get_object_or_404(
+            Child,
+            id=child_id,
+            parent=request.user,
+            is_archived=True
+        )
+
+        children_count = Child.objects.filter(
+            parent=request.user,
+            is_archived=False
+        ).count()
+
+        if children_count >= 3:
+            messages.error(
+                request,
+                "You already have 3 active profiles. Archive another profile before restoring this one."
+            )
+        else:
+            child.is_archived = False
+            child.save(update_fields=["is_archived"])
+
+            messages.success(
+                request,
+                f"{child.name}'s profile has been restored."
+            )
+
+    return redirect("child_profiles")
+
 
 @login_required
 def select_child(request, child_id):
@@ -159,7 +216,8 @@ def select_child(request, child_id):
         child = get_object_or_404(
             Child,
             id=child_id,
-            parent=request.user
+            parent=request.user,
+            is_archived=False
         )
 
         request.session["selected_child_id"] = child.id
@@ -169,9 +227,9 @@ def select_child(request, child_id):
 
     return redirect("child_profiles")
 
+
 @login_required
 def parent_access(request):
-
     next_page = request.GET.get("next", "")
 
     if next_page != "reading_report":
@@ -195,6 +253,7 @@ def parent_access(request):
         messages.error(request, "Incorrect Parent PIN. Please try again.")
 
     return render(request, "accounts/parent_access.html")
+
 
 @login_required
 def parent_logout(request):
@@ -238,10 +297,13 @@ def child_settings(request):
 
         if theme not in valid_themes:
             messages.error(request, "Please select a valid color theme.")
+
         elif font_family not in valid_fonts:
             messages.error(request, "Please select a valid font.")
+
         elif font_size not in valid_sizes:
             messages.error(request, "Please select a valid font size.")
+
         else:
             try:
                 volume = int(volume)
