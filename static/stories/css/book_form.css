@@ -1,8 +1,10 @@
 
 .book-form-page {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
     padding: 25px;
-    max-width: 950px;
-    margin: auto;
+    box-sizing: border-box;
 }
 
 .form-heading {
@@ -15,22 +17,31 @@
     font-size: 13px;
 }
 
+.back-link:hover {
+    text-decoration: underline;
+}
+
 .form-heading h2 {
     color: #304b68;
-    margin: 15px 0 5px;
+    margin: 15px 0 6px;
     font-size: 25px;
+    font-weight: 700;
 }
 
 .form-heading p {
     color: #8292a5;
     font-size: 13px;
+    margin: 0;
 }
 
+/* Main card - matches Applications card */
 .book-form {
-    background: #fff;
+    width: 100%;
+    background: #ffffff;
     border-radius: 12px;
-    padding: 28px;
-    box-shadow: 0 3px 15px rgba(0,0,0,.05);
+    padding: 24px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+    box-sizing: border-box;
 }
 
 .form-section {
@@ -123,4 +134,19 @@
     padding: 12px;
     border-radius: 7px;
     margin-bottom: 20px;
+}
+
+/* Small screens */
+@media (max-width: 600px) {
+    .book-form-page {
+        padding: 16px;
+    }
+
+    .book-form {
+        padding: 20px;
+    }
+
+    .form-actions {
+        flex-wrap: wrap;
+    }
 }

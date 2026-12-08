@@ -83,7 +83,27 @@
                 autocomplete="new-password"
                 required
             >
+            
+            <label for="security_question">Security Question</label>
+		<select id="security_question" name="security_question" required>
+    			<option value="">Choose a security question</option>
+    			<option value="first_pet">What was the name of your first pet?</option>
+    			<option value="birth_city">In what city were you born?</option>
+   			<option value="favorite_color">What is your favorite color?</option>
+    			<option value="mother_maiden">What is your mother's maiden name?</option>
+    			<option value="first_school">What was the name of your first school?</option>
+		</select>
 
+	   <label for="security_answer">Security Answer</label>
+	   <input
+	    	type="text"
+    		id="security_answer"
+    		name="security_answer"
+    		placeholder="Enter your answer"
+    		autocomplete="off"
+    		required
+	   >
+              
             <button type="submit">Create Account</button>
         </form>
 

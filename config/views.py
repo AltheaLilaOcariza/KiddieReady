@@ -4,6 +4,8 @@ from django.contrib.auth import logout
 from django.contrib.auth.models import User
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.hashers import make_password
+from accounts.models import UserSecurity
 from django.core.exceptions import ValidationError
 from django.contrib import messages
 from django.db.models import Count, Q
@@ -40,6 +42,11 @@ def users(request):
         password = request.POST.get("password", "")
         confirm_password = request.POST.get("confirm_password", "")
 
+        security_question = request.POST.get("security_question", "")
+        security_answer = request.POST.get("security_answer", "").strip()
+
+        valid_questions = dict(UserSecurity.SECURITY_QUESTION_CHOICES)
+
         if not name or not email or not password or not confirm_password:
             messages.error(request, "Please complete all fields.")
 
@@ -52,6 +59,12 @@ def users(request):
         elif password != confirm_password:
             messages.error(request, "Passwords do not match.")
 
+        elif security_question not in valid_questions:
+            messages.error(request, "Please select a valid security question.")
+
+        elif not security_answer:
+            messages.error(request, "Please enter a security answer.")
+
         else:
             new_user = User(
                 username=email,
@@ -62,13 +75,21 @@ def users(request):
             try:
                 validate_password(password, user=new_user)
 
-                User.objects.create_user(
+                admin_user = User.objects.create_user(
                     username=email,
                     email=email,
                     first_name=name,
                     password=password,
                     is_staff=True,
                     is_superuser=False,
+                )
+
+                UserSecurity.objects.create(
+                    user=admin_user,
+                    security_question=security_question,
+                    security_answer=make_password(
+                        security_answer.casefold()
+                    )
                 )
 
                 messages.success(
@@ -81,28 +102,18 @@ def users(request):
                 for message in error.messages:
                     messages.error(request, message)
 
-    role = request.GET.get("role", "")
-
-    users = User.objects.annotate(
-        profile_count=Count(
-            'children',
-            filter=Q(children__is_archived=False)
-        )
-    ).order_by('-date_joined')
-
-    if role == "parent":
-        users = users.filter(is_staff=False)
-
-    elif role == "admin":
-        users = users.filter(is_staff=True)
+    users_list = User.objects.all().order_by('-date_joined')
 
     context = {
-        'users': users,
-        'selected_role': role,
+        'users': users_list,
+        'total_users': users_list.count(),
     }
 
-    return render(request, "adminPanel/users.html", context)
-
+    return render(
+        request,
+        "adminPanel/users.html",
+        context
+    )
 
 @staff_member_required
 def applications(request):
