@@ -49,6 +49,9 @@ media/stories/narrations/*
 !media/stories/narrations/page_8.m4a
 staticfiles/
 
+media/
+staticfiles/
+
 # IDE
 .vscode/
 
