@@ -103,6 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         pageNarrationAudio = new Audio(audioUrl);
         pageNarrationAudio.preload = "auto";
+        pageNarrationAudio.volume = narrationVolume;
         pageNarrationAudio.muted = isMuted;
 
         const audioBeingPlayed = pageNarrationAudio;
@@ -215,7 +216,107 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let currentPage = 0;
     let isMuted = false;
+
+    // Load saved narration volume from child settings.
+    const narrationVolume = Math.min(
+        1,
+        Math.max(0, Number(document.body.dataset.narrationVolume ?? 70) / 100)
+    );
+    
     let hasCompletedRecording = false;
+    let successAudioContext = null;
+
+    // Unlock audio directly from the microphone button interaction.
+    // Awaiting resume ensures the context is ready before speech recognition starts.
+    async function unlockSuccessAudio() {
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextClass) {
+            console.warn("This browser does not support the success sound.");
+            return false;
+        }
+
+        try {
+            if (!successAudioContext || successAudioContext.state === "closed") {
+                successAudioContext = new AudioContextClass();
+            }
+
+            if (successAudioContext.state !== "running") {
+                await successAudioContext.resume();
+            }
+
+            const ready = successAudioContext.state === "running";
+            if (!ready) {
+                console.warn("Success sound audio context is not running:", successAudioContext.state);
+            }
+            return ready;
+        } catch (error) {
+            console.warn("Could not unlock success sound:", error);
+            return false;
+        }
+    }
+
+    // A short, gentle three-note chime for positive reading feedback.
+    // Resume the context here too because recognition results arrive later,
+    // after the microphone button's original user interaction.
+    function playSuccessSound() {
+        if (isMuted) return;
+
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextClass) {
+            console.warn("This browser does not support the success sound.");
+            return;
+        }
+
+        try {
+            if (!successAudioContext || successAudioContext.state === "closed") {
+                successAudioContext = new AudioContextClass();
+            }
+
+            const playChime = () => {
+                if (isMuted) return;
+                if (!successAudioContext || successAudioContext.state !== "running") {
+                    console.warn("Success feedback was reached, but audio is not running:",
+                        successAudioContext?.state || "unavailable");
+                    return;
+                }
+
+                const notes = [523.25, 659.25, 783.99];
+                const startTime = successAudioContext.currentTime + 0.04;
+
+                notes.forEach((frequency, index) => {
+                    const oscillator = successAudioContext.createOscillator();
+                    const gain = successAudioContext.createGain();
+                    const noteStart = startTime + index * 0.15;
+                    const noteEnd = noteStart + 0.34;
+
+                    oscillator.type = "sine";
+                    oscillator.frequency.setValueAtTime(frequency, noteStart);
+                    gain.gain.setValueAtTime(0.0001, noteStart);
+                    gain.gain.exponentialRampToValueAtTime(0.10, noteStart + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, noteEnd);
+
+                    oscillator.connect(gain);
+                    gain.connect(successAudioContext.destination);
+                    oscillator.start(noteStart);
+                    oscillator.stop(noteEnd + 0.03);
+                });
+            };
+
+            if (successAudioContext.state === "suspended") {
+                successAudioContext.resume().then(playChime).catch(error => {
+                    console.warn("Could not resume success sound audio:", error);
+                });
+            } else {
+                playChime();
+            }
+        } catch (error) {
+            console.warn("Could not play success sound:", error);
+        }
+    }
 
     const totalPages = storyPages.length;
 
@@ -747,6 +848,8 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             volumeButton.classList.toggle("is-muted", isMuted);
+            // The supplied HTML uses a plain emoji inside the button.
+            volumeButton.textContent = isMuted ? "🔇" : "🔊";
             volumeButton.setAttribute(
                 "aria-label",
                 isMuted ? "Unmute narration" : "Mute narration"
@@ -771,7 +874,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const utterance = new SpeechSynthesisUtterance(text.trim());
         utterance.lang = "en-US";
         utterance.rate = 0.85;
-        utterance.volume = isMuted ? 0 : 1;
+        utterance.volume = isMuted ? 0 : narrationVolume;
 
         window.speechSynthesis.speak(utterance);
     }
@@ -916,8 +1019,22 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================== */
 
     const hintButton = document.getElementById("showReadingHint");
+    // The current HTML uses plain button text (no .reading-assistance-label span).
+    // Support both the current design and versions that include the label span.
     const hintButtonLabel = hintButton?.querySelector(".reading-assistance-label");
     const readingHint = document.getElementById("readingHint");
+
+    function setHintButtonLabel(label) {
+        if (!hintButton) return;
+
+        if (hintButtonLabel) {
+            hintButtonLabel.textContent = label;
+        } else {
+            hintButton.textContent = label === "Help me read"
+                ? "💛 Help me read"
+                : "← Back to sentence";
+        }
+    }
 
     // Track words that received assistance on each story page.
     let assistedWordsByPage = new Map();
@@ -930,7 +1047,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (hintButton) {
             hintButton.hidden = true;
-            hintButtonLabel.textContent = "Help me read";
+            setHintButtonLabel("Help me read");
             hintButton.setAttribute("aria-expanded", "false");
         }
 
@@ -1009,7 +1126,7 @@ document.addEventListener("DOMContentLoaded", () => {
         isHintOpen = true;
 
         if (hintButton) {
-            hintButtonLabel.textContent = "Back to sentence";
+            setHintButtonLabel("Back to sentence");
             hintButton.setAttribute("aria-expanded", "true");
         }
     }
@@ -1027,7 +1144,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     readingHint.hidden = true;
                 }
 
-                hintButtonLabel.textContent = "Help me read";
+                setHintButtonLabel("Help me read");
                 hintButton.setAttribute("aria-expanded", "false");
 
             } else {
@@ -1267,6 +1384,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             // Save a normal completed reading attempt.
             if (accuracy >= 80) {
+                playSuccessSound();
                 readingAttempts = 0;
                 hideReadingHint();
 
@@ -1279,6 +1397,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
 
             } else if (accuracy >= 60) {
+                playSuccessSound();
                 readingAttempts = 0;
                 hideReadingHint();
 
@@ -1338,7 +1457,6 @@ document.addEventListener("DOMContentLoaded", () => {
         // =====================================
 
         micButton.addEventListener("click", async () => {
-
             // Stop recording if the child is already listening.
             if (isListening) {
                 userRequestedStop = true;
@@ -1358,6 +1476,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 return;
             }
+
+            // Stop any story narration as soon as the child starts the mic.
+            // This must happen before the async session setup so the two never overlap.
+            stopPageNarration();
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            // Unlock audio while this click still has user activation.
+            await unlockSuccessAudio();
 
             // Create the reading session first.
             micButton.disabled = true;

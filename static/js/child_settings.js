@@ -67,7 +67,11 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // VOLUME DISPLAY
-    volumeSlider.addEventListener("input", function () {
-        volumeValue.textContent = this.value + "%";
-    });
+    if (volumeSlider && volumeValue) {
+        volumeValue.textContent = volumeSlider.value + "%";
+
+        volumeSlider.addEventListener("input", function () {
+            volumeValue.textContent = this.value + "%";
+        });
+    }
 });
