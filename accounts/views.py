@@ -309,17 +309,11 @@ def parent_access(request):
 
 @login_required
 def parent_logout(request):
-    if request.method != "POST":
-        return redirect("child_dashboard")
+    if request.method == "POST":
+        logout(request)
+        return redirect("parent_login")
 
-    if not request.session.get("parent_mode_unlocked"):
-        return redirect("parent_access")
-
-    request.session.pop("parent_mode_unlocked", None)
-    request.session.pop("selected_child_id", None)
-
-    logout(request)
-    return redirect("parent_login")
+    return redirect("child_profiles")
 
 
 @login_required
