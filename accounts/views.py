@@ -393,3 +393,160 @@ def security_settings(request):
         request,
         "accounts/securitySettings.html"
     )
+
+
+def forgot_password(request):
+    stage = request.session.get("recovery_stage", "identify")
+    error = ""
+    success = ""
+
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+
+        # STEP 1: Identify the account
+        if action == "identify":
+            username = request.POST.get("username", "").strip()
+            email = request.POST.get("email", "").strip()
+            role = request.POST.get("role", "")
+
+            if role not in ["parent", "admin"]:
+                error = "Please select a valid account role."
+            else:
+                user = User.objects.filter(
+                    username=username,
+                    email__iexact=email,
+                    is_staff=(role == "admin")
+                ).first()
+
+                if user:
+                    security = UserSecurity.objects.filter(
+                        user=user
+                    ).first()
+
+                    if security:
+                        request.session["recovery_user_id"] = user.id
+                        request.session["recovery_stage"] = "answer"
+                        request.session["recovery_attempts"] = 0
+                        stage = "answer"
+                    else:
+                        error = (
+                            "Account recovery is unavailable. "
+                            "Please contact the administrator."
+                        )
+                else:
+                    error = "The account details could not be verified."
+
+        # STEP 2: Verify the security answer
+        elif action == "verify_answer":
+            user_id = request.session.get("recovery_user_id")
+
+            if not user_id or stage != "answer":
+                error = "Your recovery session has expired. Please start again."
+                stage = "identify"
+            else:
+                user = User.objects.filter(id=user_id).first()
+                security = UserSecurity.objects.filter(
+                    user=user
+                ).first() if user else None
+
+                answer = request.POST.get(
+                    "security_answer", ""
+                ).strip().casefold()
+
+                if not security or not check_password(
+                    answer, security.security_answer
+                ):
+                    attempts = request.session.get(
+                        "recovery_attempts", 0
+                    ) + 1
+
+                    request.session["recovery_attempts"] = attempts
+
+                    if attempts >= 5:
+                        request.session.pop("recovery_user_id", None)
+                        request.session.pop("recovery_stage", None)
+                        request.session.pop("recovery_attempts", None)
+
+                        error = (
+                            "Too many incorrect attempts. "
+                            "Please start the recovery process again."
+                        )
+                        stage = "identify"
+                    else:
+                        error = "Incorrect security answer. Please try again."
+                        stage = "answer"
+                else:
+                    request.session["recovery_stage"] = "new_password"
+                    request.session["recovery_verified"] = True
+                    request.session.set_expiry(600)
+                    stage = "new_password"
+
+        # STEP 3: Set a new password
+        elif action == "reset_password":
+            user_id = request.session.get("recovery_user_id")
+
+            if (
+                not user_id
+                or stage != "new_password"
+                or not request.session.get("recovery_verified")
+            ):
+                error = "Your recovery session has expired. Please start again."
+                stage = "identify"
+            else:
+                user = User.objects.filter(id=user_id).first()
+                new_password = request.POST.get("new_password", "")
+                confirm_password = request.POST.get(
+                    "confirm_password", ""
+                )
+
+                if not user:
+                    error = "Your recovery session has expired."
+                    stage = "identify"
+
+                elif new_password != confirm_password:
+                    error = "Passwords do not match."
+                    stage = "new_password"
+
+                else:
+                    try:
+                        validate_password(new_password, user=user)
+                        user.set_password(new_password)
+                        user.save()
+
+                        request.session.pop("recovery_user_id", None)
+                        request.session.pop("recovery_stage", None)
+                        request.session.pop("recovery_verified", None)
+                        request.session.pop("recovery_attempts", None)
+
+                        stage = "complete"
+                        success = "Your password has been changed successfully!"
+
+                    except ValidationError as validation_error:
+                        error = " ".join(validation_error.messages)
+                        stage = "new_password"
+
+    question = None
+
+    if stage in ["answer", "new_password"]:
+        user_id = request.session.get("recovery_user_id")
+        user = User.objects.filter(id=user_id).first() if user_id else None
+
+        if user:
+            security = UserSecurity.objects.filter(user=user).first()
+            if security:
+                question = security.get_security_question_display()
+            else:
+                stage = "identify"
+        else:
+            stage = "identify"
+
+    return render(
+        request,
+        "accounts/forgotPassword.html",
+        {
+            "stage": stage,
+            "question": question,
+            "error": error,
+            "success": success,
+        }
+    )
