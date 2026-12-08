@@ -28,16 +28,28 @@
 
     <div class="layout">
         <nav class="sidebar">
-            <ul>
-                <li><a href="{% url 'adminDashboard' %}"><i class="fa-solid fa-house"></i> Home</a></li>
-                <li><a href="{% url 'adminUsers' %}"><i class="fa-solid fa-user"></i> Users</a></li>
-                <li><a href="{% url 'adminApps' %}"><i class="fa-solid fa-table-cells-large"></i> Applications</a></li>
-            </ul>
+
+            <div class="sidebar-menu">
+                <ul>
+                    <li><a href="{% url 'adminDashboard' %}"><i class="fa-solid fa-house"></i> Home</a> </li>
+                    <li><a href="{% url 'adminUsers' %}"><i class="fa-solid fa-user"></i> Users </a></li>
+                    <li><a href="{% url 'adminApps' %}"><i class="fa-solid fa-table-cells-large"></i> Applications </a></li>
+                    <li><a href="{% url 'security_settings' %}"><i class="fa-solid fa-gear"></i> Settings </a></li>
+                </ul>
+            </div>
+
+            <div class="sidebar-account">
+                <h3>Account Information</h3>
+                <p><strong>Name:</strong>{{ request.user.first_name|default:request.user.username }}</p>
+                <p><strong>Email:</strong>{{ request.user.email }}</p>
+            </div>
+
         </nav>
 
         <main class="content">
             {% block content %}{% endblock %}
         </main>
     </div>
+
 </body>
 </html>
