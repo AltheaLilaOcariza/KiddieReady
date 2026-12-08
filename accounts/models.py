@@ -11,6 +11,7 @@ class Child(models.Model):
 
     name = models.CharField(max_length=100)
     level = models.CharField(max_length=50, default='Level 1')
+    pin = models.CharField(max_length=128, blank=True, null=True)
     is_archived = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     

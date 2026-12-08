@@ -132,15 +132,47 @@ def child_profiles(request):
             "archived_children": archived_children,
             "active_count": children.count(),
             "max_children": 3,
+	    "add_child_unlocked": request.session.get("add_child_unlocked", False),
         }
     )
 
 
 @login_required
+def verify_add_child_pin(request):
+    if request.method == "POST":
+        parent_pin = request.POST.get("parent_pin", "")
+
+        security = ParentSecurity.objects.filter(
+            parent=request.user
+        ).first()
+
+        if security and check_password(parent_pin, security.pin):
+            request.session["add_child_unlocked"] = True
+        else:
+            messages.error(
+                request,
+                "Incorrect Parent PIN. Please try again."
+            )
+
+    return redirect("child_profiles")
+
+
+
+@login_required
 def add_child(request):
     if request.method == "POST":
+
+        if not request.session.get("add_child_unlocked", False):
+            messages.error(
+                request,
+                "Please verify your Parent PIN first."
+            )
+            return redirect("child_profiles")
+
         name = request.POST.get("name", "").strip()
         level = request.POST.get("level", "Level 1").strip()
+        child_pin = request.POST.get("child_pin", "")
+        confirm_child_pin = request.POST.get("confirm_child_pin", "")
 
         children_count = Child.objects.filter(
             parent=request.user,
@@ -156,12 +188,24 @@ def add_child(request):
         elif not name:
             messages.error(request, "Please enter the child's name.")
 
+        elif not child_pin.isdigit() or not 4 <= len(child_pin) <= 6:
+            messages.error(
+                request,
+                "Child PIN must contain 4 to 6 digits."
+            )
+
+        elif child_pin != confirm_child_pin:
+            messages.error(request, "Child PINs do not match.")
+
         else:
             Child.objects.create(
                 parent=request.user,
                 name=name,
-                level=level
+                level=level,
+                pin=make_password(child_pin)
             )
+
+            request.session.pop("add_child_unlocked", None)
 
             messages.success(
                 request,
@@ -169,7 +213,6 @@ def add_child(request):
             )
 
     return redirect("child_profiles")
-
 
 @login_required
 def archive_child(request, child_id):
@@ -227,6 +270,7 @@ def restore_child(request, child_id):
     return redirect("child_profiles")
 
 
+
 @login_required
 def select_child(request, child_id):
     if request.method == "POST":
@@ -236,6 +280,22 @@ def select_child(request, child_id):
             parent=request.user,
             is_archived=False
         )
+
+        child_pin = request.POST.get("child_pin", "")
+
+        if not child.pin:
+            messages.error(
+                request,
+                "This profile does not have a PIN yet. Please ask the parent to set one."
+            )
+            return redirect("child_profiles")
+
+        if not check_password(child_pin, child.pin):
+            messages.error(
+                request,
+                "Incorrect Child PIN. Please try again."
+            )
+            return redirect("child_profiles")
 
         request.session["selected_child_id"] = child.id
         request.session.pop("parent_mode_unlocked", None)
