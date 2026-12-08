@@ -103,6 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         pageNarrationAudio = new Audio(audioUrl);
         pageNarrationAudio.preload = "auto";
+        pageNarrationAudio.volume = narrationVolume;
         pageNarrationAudio.muted = isMuted;
 
         const audioBeingPlayed = pageNarrationAudio;
@@ -215,6 +216,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let currentPage = 0;
     let isMuted = false;
+
+    // Load saved narration volume from child settings.
+    const narrationVolume = Math.min(
+        1,
+        Math.max(0, Number(document.body.dataset.narrationVolume ?? 70) / 100)
+    );
+    
     let hasCompletedRecording = false;
     let successAudioContext = null;
 
@@ -866,7 +874,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const utterance = new SpeechSynthesisUtterance(text.trim());
         utterance.lang = "en-US";
         utterance.rate = 0.85;
-        utterance.volume = isMuted ? 0 : 1;
+        utterance.volume = isMuted ? 0 : narrationVolume;
 
         window.speechSynthesis.speak(utterance);
     }

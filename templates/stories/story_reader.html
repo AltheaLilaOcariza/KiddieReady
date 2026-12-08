@@ -18,23 +18,41 @@
     data-dark-mode="{{ preferences.dark_mode|yesno:'true,false' }}"
     data-font="{{ preferences.font_family }}"
     data-font-size="{{ preferences.font_size }}"
+    data-narration-volume="{{ preferences.narration_volume|default:70 }}"
 >
 
-<!-- Page header: appears only once -->
+
+<!-- Page header -->
 <header class="reader-header">
+
+    <!-- Exit button -->
     <a
         href="{% url 'story_detail' story.id %}"
         class="reader-back"
         id="exitReader"
     >
-        <span class="exit-arrow">← Exit</span>
+        <span class="exit-arrow">←</span>
+        <span>Exit</span>
     </a>
 
+    <!-- Story title -->
     <div class="reader-title">
         <h1>{{ story.title }}</h1>
         <p>Let's read together, {{ child.name }}! 🌟</p>
     </div>
+
+    <!-- Settings button -->
+    <a
+        href="{% url 'child_settings' %}?next={{ request.get_full_path|urlencode }}"
+        class="reader-settings"
+        aria-label="Open settings"
+    >
+        <span>⚙️</span>
+        <span>Settings</span>
+    </a>
+
 </header>
+
 
 <main
     class="reader-container"

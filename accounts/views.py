@@ -365,6 +365,19 @@ def child_settings(request):
                 preferences.save()
 
                 messages.success(request, "Your settings have been saved!")
+
+                return_url = request.POST.get("next") or request.GET.get("next")
+
+                if return_url:
+                    from django.utils.http import url_has_allowed_host_and_scheme
+
+                    if url_has_allowed_host_and_scheme(
+                        return_url,
+                        allowed_hosts={request.get_host()},
+                        require_https=request.is_secure()
+                    ):
+                        return redirect(return_url)
+
                 return redirect("child_dashboard")
 
             except (TypeError, ValueError):

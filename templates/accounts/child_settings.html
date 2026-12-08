@@ -9,6 +9,7 @@
 
     <title>My Reading Settings | KiddieReady</title>
 
+    <link rel="icon" type="image/png" href="{% static 'img/kiddie-icon.png' %}">
     <link rel="stylesheet" href="{% static 'css/child_mode.css' %}">
     <link rel="stylesheet" href="{% static 'css/child_settings.css' %}">
 </head>
@@ -140,11 +141,11 @@
 
                     <input
                         type="range"
-                        name="narration_volume"
                         id="volume-slider"
+                        name="narration_volume"
                         min="0"
                         max="100"
-                        value="{{ preferences.narration_volume }}"
+                        value="{{ preferences.narration_volume|default:70 }}"
                     >
 
                     <span>🔊</span>
