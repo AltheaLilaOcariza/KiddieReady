@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -11,18 +10,25 @@
 </head>
 <body>
 
-    <!-- Header -->
+          <!-- Header -->
     <header class="profile-header">
         <img src="{% static 'img/kiddie.png' %}"
              alt="KiddieReady Logo"
              class="site-logo">
 
-        <form method="POST" action="{% url 'parent_logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="logout-button">Log Out</button>
-        </form>
-    </header>
+        <div class="header-actions">
+            <a href="{% url 'parent_access' %}?next=parent_dashboard"
+               class="dashboard-button">
+                Parent Dashboard
+            </a>
 
+            <form method="POST" action="{% url 'parent_logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">Log Out</button>
+            </form>
+        </div>
+    </header>
+    
     <!-- Main Content -->
     <main class="profile-main">
         <section class="profile-section">

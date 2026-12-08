@@ -228,11 +228,17 @@ def select_child(request, child_id):
     return redirect("child_profiles")
 
 
+
 @login_required
 def parent_access(request):
-    next_page = request.GET.get("next", "")
+    allowed_pages = ["reading_report", "parent_dashboard"]
 
-    if next_page != "reading_report":
+    next_page = request.GET.get(
+        "next",
+        request.POST.get("next", "")
+    )
+
+    if next_page not in allowed_pages:
         next_page = ""
 
     if request.method == "POST":
@@ -248,12 +254,21 @@ def parent_access(request):
             if next_page == "reading_report":
                 return redirect("reading_report")
 
+            if next_page == "parent_dashboard":
+                return redirect("parent_dashboard")
+
             return redirect("child_profiles")
 
-        messages.error(request, "Incorrect Parent PIN. Please try again.")
+        messages.error(
+            request,
+            "Incorrect Parent PIN. Please try again."
+        )
 
-    return render(request, "accounts/parent_access.html")
-
+    return render(
+        request,
+        "accounts/parent_access.html",
+        {"next_page": next_page}
+    )
 
 @login_required
 def parent_logout(request):

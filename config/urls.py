@@ -37,6 +37,7 @@ urlpatterns = [
     
     path("child/assessment/", include("assessment.urls")),
     path("reading/", include("reading.urls")),
+    path("parent/", include("progress.urls")),
 ]
 
 if settings.DEBUG:
