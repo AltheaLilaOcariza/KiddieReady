@@ -1,60 +1,36 @@
+
 # Python
 __pycache__/
 *.py[cod]
-stories/covers/
-stories/pages/
-stories/vocabulary/
-# Virtual Environment
+*.pyo
+
+# Virtual environments
 .venv/
 venv/
 
-# Environment Variables
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
 
-# Django
+# Django database and backups
 db.sqlite3
-# Ignore media by default
-media/*
-!media/stories/
+db.sqlite3.backup
+*.sqlite3
+data_backup.json
+data_backup_clean.json
+loaddata.log
 
-media/stories/*
-!media/stories/covers/
-!media/stories/pages/
-!media/stories/narrations/
-
-# When I Feel Sad - Cover
-media/stories/covers/*
-!media/stories/covers/Screenshot_2026-11-22_033603.jpg
-
-# When I Feel Sad - Illustrations
-media/stories/pages/*
-!media/stories/pages/page_1.jpg
-!media/stories/pages/page_2.jpg
-!media/stories/pages/page_3.jpg
-!media/stories/pages/page_4.jpg
-!media/stories/pages/page_5.jpg
-!media/stories/pages/page_6.jpg
-!media/stories/pages/page_7.jpg
-!media/stories/pages/page_8.jpg
-
-# When I Feel Sad - Narrations
-media/stories/narrations/*
-!media/stories/narrations/page_1.m4a
-!media/stories/narrations/page_2.m4a
-!media/stories/narrations/page_3.m4a
-!media/stories/narrations/page_4.m4a
-!media/stories/narrations/page_5.m4a
-!media/stories/narrations/page_6.m4a
-!media/stories/narrations/page_7.m4a
-!media/stories/narrations/page_8.m4a
-staticfiles/
-
+# User-uploaded media (stored in Supabase)
 media/
+
+# Collected static files
 staticfiles/
 
 # IDE
 .vscode/
 
-# Operating System
+# Operating system
 .DS_Store
 Thumbs.db
+

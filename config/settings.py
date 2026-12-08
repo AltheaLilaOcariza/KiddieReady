@@ -17,12 +17,18 @@ import dj_database_url
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+from dotenv import load_dotenv
+
+load_dotenv(BASE_DIR / ".env")
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-m6*q1!2lnltu#^+p2w244+oh9=9&ql!8$74^jm0e2ejpolhvtr'
+SECRET_KEY = os.environ.get('SECRET_KEY')
+
+if not SECRET_KEY:
+    raise ValueError("SECRET_KEY environment variable is required.")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
@@ -99,13 +105,26 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': dj_database_url.config(
-        default=os.environ.get('DATABASE_URL'),
-        conn_max_age=600,
-        ssl_require=True,
-    )
-}
+if not DEBUG:
+    DATABASE_URL = os.environ.get('DATABASE_URL')
+
+    if not DATABASE_URL:
+        raise ValueError("DATABASE_URL is required in production.")
+
+    DATABASES = {
+        'default': dj_database_url.config(
+            default=DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=True,
+        )
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation
@@ -146,24 +165,40 @@ STATIC_URL = '/static/'
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-STORAGES = {
-    "default": {
-        "BACKEND": "storages.backends.s3.S3Storage",
-        "OPTIONS": {
-            "access_key": os.environ.get("SUPABASE_S3_ACCESS_KEY"),
-            "secret_key": os.environ.get("SUPABASE_S3_SECRET_KEY"),
-            "bucket_name": "kiddieready-media",
-            "endpoint_url": os.environ.get("SUPABASE_S3_ENDPOINT"),
-            "region_name": os.environ.get("SUPABASE_S3_REGION"),
-            "default_acl": None,
-            "querystring_auth": False,
-            "file_overwrite": False,
+if DEBUG:
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
         },
-    },
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-    },
-}
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
+else:
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "access_key": os.environ.get("SUPABASE_S3_ACCESS_KEY"),
+                "secret_key": os.environ.get("SUPABASE_S3_SECRET_KEY"),
+                "bucket_name": "kiddieready-media",
+                "endpoint_url": os.environ.get("SUPABASE_S3_ENDPOINT"),
+                "region_name": os.environ.get("SUPABASE_S3_REGION"),
+                "custom_domain": (
+                    f"{os.environ.get('SUPABASE_PROJECT_REF')}"
+                    ".supabase.co/storage/v1/object/public/"
+                    "kiddieready-media"
+                ),
+                "url_protocol": "https:",
+                "querystring_auth": False,
+                "default_acl": None,
+                "file_overwrite": False,
+            },
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
 
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
