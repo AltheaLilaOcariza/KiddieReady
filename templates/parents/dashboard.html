@@ -1,0 +1,624 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Parent Dashboard | KiddieReady</title>
+
+    <link rel="stylesheet" href="{% static 'css/parent-dashboard.css' %}">
+</head>
+
+<body>
+
+<!-- TOP NAVIGATION -->
+<header class="dashboard-header">
+    <div class="header-brand">
+        <img src="{% static 'img/kiddie.png' %}" alt="KiddieReady Logo">
+
+        <div>
+            <h1>Parent Dashboard</h1>
+            <p>Track your children's reading journey</p>
+        </div>
+    </div>
+
+    <div class="header-actions">
+        <a href="{% url 'child_profiles' %}" class="header-button">
+            Child Profiles
+        </a>
+
+        <form method="POST" action="{% url 'parent_logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-button">Log Out</button>
+        </form>
+    </div>
+</header>
+
+<main class="dashboard-container">
+
+    <!-- ROW 1: PARENT OVERVIEW -->
+    <section class="welcome-section">
+        <div>
+            <span class="section-label">PARENT OVERVIEW</span>
+            <h2>Welcome to your reading dashboard! 🌱</h2>
+            <p>See how your children are developing their reading skills.</p>
+        </div>
+    </section>
+
+
+    <!-- ROW 2: FIVE SUMMARY CARDS -->
+    <section class="stats-grid">
+
+        <article class="stat-card">
+            <span class="stat-icon">👧</span>
+            <div class="stat-content">
+                <p>Active Children</p>
+                <h3>{{ total_children }}</h3>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon">📚</span>
+            <div class="stat-content">
+                <p>Total Reading Sessions</p>
+                <h3>{{ total_sessions }}</h3>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon">⭐</span>
+            <div class="stat-content">
+                <p>Completed Sessions</p>
+                <h3>{{ completed_sessions }}</h3>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon">🎯</span>
+            <div class="stat-content">
+                <p>Average Reading Accuracy</p>
+                <h3>{{ average_accuracy }}%</h3>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon">📝</span>
+            <div class="stat-content">
+                <p>Completed Assessments</p>
+                <h3>{{ total_comprehension_results }}</h3>
+            </div>
+        </article>
+
+    </section>
+
+
+    <!-- ROW 3: CHILDREN READING PROGRESS -->
+    <section class="dashboard-section child-progress-section">
+
+        <details class="progress-accordion">
+
+            <summary class="progress-accordion-header">
+                <div>
+                    <span class="section-label">INDIVIDUAL PROGRESS</span>
+                    <h2>Children's Reading Progress 👧</h2>
+                    <p>View each child's individual reading performance.</p>
+                </div>
+
+                <span class="accordion-icon">⌄</span>
+            </summary>
+
+            <div class="progress-accordion-content">
+
+                {% for item in child_progress %}
+
+                    <article class="child-progress-card">
+
+                        <div class="child-info">
+                            <div class="child-avatar">👧</div>
+
+                            <div>
+                                <h3>{{ item.child.name }}</h3>
+                                <p>{{ item.child.level }}</p>
+                            </div>
+                        </div>
+
+                        <div class="child-metrics">
+
+                            <div>
+                                <span>Reading Sessions</span>
+                                <strong>{{ item.total_sessions }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Completed Sessions</span>
+                                <strong>{{ item.completed_sessions }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Average Accuracy</span>
+                                <strong>{{ item.average_accuracy }}%</strong>
+                            </div>
+
+                            <div>
+                                <span>Assessments</span>
+                                <strong>{{ item.comprehension_count }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Difficult Words</span>
+                                <strong>{{ item.difficult_words }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Words Assisted</span>
+                                <strong>{{ item.assisted_words }}</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="progress-track">
+                            <div class="progress-fill"
+                                 style="width: {% if item.average_accuracy > 100 %}100{% elif item.average_accuracy < 0 %}0{% else %}{{ item.average_accuracy }}{% endif %}%;">
+                            </div>
+                        </div>
+
+                        <p class="progress-caption">
+                            Reading accuracy: {{ item.average_accuracy }}%
+                        </p>
+
+                    </article>
+
+                {% empty %}
+
+                    <div class="empty-state">
+                        <span>🌱</span>
+                        <h3>No active child profiles yet</h3>
+                        <p>Add a child profile to start tracking reading progress.</p>
+
+                        <a href="{% url 'child_profiles' %}">
+                            Manage Child Profiles
+                        </a>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </details>
+
+    </section>
+
+
+    <!-- ROW 4: READING HISTORY + ACCURACY -->
+    <div class="dashboard-grid-row">
+
+        <!-- RECENT READING HISTORY -->
+        <section class="dashboard-section history-section">
+
+            <div class="section-heading">
+                <div class="section-title-group">
+                    <span class="section-icon">📖</span>
+                    <div>
+                        <span class="section-label">READING ACTIVITY</span>
+                        <h2>Recent Reading History</h2>
+                    </div>
+                </div>
+
+                <form method="GET"
+                      action="{% url 'parent_dashboard' %}"
+                      class="child-filter-form">
+
+                    <input type="hidden" name="accuracy_child"
+                           value="{{ accuracy_child_filter|default:'' }}">
+                    <input type="hidden" name="comprehension_child"
+                           value="{{ comprehension_child_filter|default:'' }}">
+                    <input type="hidden" name="difficult_child"
+                           value="{{ difficult_child_filter|default:'' }}">
+                    <input type="hidden" name="assistance_child"
+                           value="{{ assistance_child_filter|default:'' }}">
+
+                    <label for="history-child-filter">View progress:</label>
+
+                    <select name="history_child"
+                            id="history-child-filter"
+                            onchange="this.form.submit()">
+
+                        <option value=""
+                            {% if history_child_filter == None %}selected{% endif %}>
+                            All Children
+                        </option>
+
+                        {% for child in children %}
+                            <option value="{{ child.id }}"
+                                {% if history_child_filter == child.id %}selected{% endif %}>
+                                {{ child.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </form>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Child</th>
+                            <th>Story</th>
+                            <th>Date Started</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for session in recent_sessions %}
+                            <tr>
+                                <td>{{ session.child.name }}</td>
+                                <td>{{ session.story.title }}</td>
+                                <td>{{ session.started_at|date:"M d, Y" }}</td>
+                                <td>
+                                    {% if session.is_completed %}
+                                        <span class="status completed">Completed</span>
+                                    {% else %}
+                                        <span class="status ongoing">In Progress</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="empty-table">
+                                    No reading sessions recorded yet.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+
+        <!-- READING ACCURACY TRENDS -->
+        <section class="dashboard-section accuracy-section">
+
+            <div class="section-heading">
+                <div class="section-title-group">
+                    <span class="section-icon">📊</span>
+                    <div>
+                        <span class="section-label">READING DEVELOPMENT</span>
+                        <h2>Reading Accuracy Trends</h2>
+                    </div>
+                </div>
+
+                <form method="GET"
+                      action="{% url 'parent_dashboard' %}"
+                      class="child-filter-form">
+
+                    <input type="hidden" name="history_child"
+                           value="{{ history_child_filter|default:'' }}">
+                    <input type="hidden" name="comprehension_child"
+                           value="{{ comprehension_child_filter|default:'' }}">
+                    <input type="hidden" name="difficult_child"
+                           value="{{ difficult_child_filter|default:'' }}">
+                    <input type="hidden" name="assistance_child"
+                           value="{{ assistance_child_filter|default:'' }}">
+
+                    <label for="accuracy-child-filter">View progress:</label>
+
+                    <select name="accuracy_child"
+                            id="accuracy-child-filter"
+                            onchange="this.form.submit()">
+
+                        <option value=""
+                            {% if accuracy_child_filter == None %}selected{% endif %}>
+                            All Children
+                        </option>
+
+                        {% for child in children %}
+                            <option value="{{ child.id }}"
+                                {% if accuracy_child_filter == child.id %}selected{% endif %}>
+                                {{ child.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </form>
+            </div>
+
+            <div class="chart-card">
+                <canvas id="accuracyChart"></canvas>
+
+                <p id="accuracyEmpty" class="empty-message" hidden>
+                    Not enough reading records to display accuracy trends yet.
+                </p>
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- ROW 5: COMPREHENSION + DIFFICULT WORDS -->
+    <div class="dashboard-grid-row">
+
+        <!-- COMPREHENSION RESULTS -->
+        <section class="dashboard-section comprehension-section">
+
+            <div class="section-heading">
+                <div class="section-title-group">
+                    <span class="section-icon">📝</span>
+                    <div>
+                        <span class="section-label">UNDERSTANDING</span>
+                        <h2>Comprehension Results</h2>
+                    </div>
+                </div>
+
+                <form method="GET"
+                      action="{% url 'parent_dashboard' %}"
+                      class="child-filter-form">
+
+                    <input type="hidden" name="history_child"
+                           value="{{ history_child_filter|default:'' }}">
+                    <input type="hidden" name="accuracy_child"
+                           value="{{ accuracy_child_filter|default:'' }}">
+                    <input type="hidden" name="difficult_child"
+                           value="{{ difficult_child_filter|default:'' }}">
+                    <input type="hidden" name="assistance_child"
+                           value="{{ assistance_child_filter|default:'' }}">
+
+                    <label for="comprehension-child-filter">View progress:</label>
+
+                    <select name="comprehension_child"
+                            id="comprehension-child-filter"
+                            onchange="this.form.submit()">
+
+                        <option value=""
+                            {% if comprehension_child_filter == None %}selected{% endif %}>
+                            All Children
+                        </option>
+
+                        {% for child in children %}
+                            <option value="{{ child.id }}"
+                                {% if comprehension_child_filter == child.id %}selected{% endif %}>
+                                {{ child.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </form>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Child</th>
+                            <th>Story</th>
+                            <th>Score</th>
+                            <th>Date Completed</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for result in comprehension_results %}
+                            <tr>
+                                <td>{{ result.child.name }}</td>
+                                <td>{{ result.story.title }}</td>
+                                <td>
+                                    {{ result.score }}/{{ result.total_questions }}
+                                </td>
+                                <td>{{ result.completed_at|date:"M d, Y" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="empty-table">
+                                    No completed comprehension assessments yet.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+
+        <!-- FREQUENTLY DIFFICULT WORDS -->
+        <section class="dashboard-section difficult-section">
+
+            <div class="section-heading">
+                <div class="section-title-group">
+                    <span class="section-icon">💡</span>
+                    <div>
+                        <span class="section-label">AREAS FOR IMPROVEMENT</span>
+                        <h2>Frequently Difficult Words</h2>
+                    </div>
+                </div>
+
+                <form method="GET"
+                      action="{% url 'parent_dashboard' %}"
+                      class="child-filter-form">
+
+                    <input type="hidden" name="history_child"
+                           value="{{ history_child_filter|default:'' }}">
+                    <input type="hidden" name="accuracy_child"
+                           value="{{ accuracy_child_filter|default:'' }}">
+                    <input type="hidden" name="comprehension_child"
+                           value="{{ comprehension_child_filter|default:'' }}">
+                    <input type="hidden" name="assistance_child"
+                           value="{{ assistance_child_filter|default:'' }}">
+
+                    <label for="difficult-child-filter">View progress:</label>
+
+                    <select name="difficult_child"
+                            id="difficult-child-filter"
+                            onchange="this.form.submit()">
+
+                        <option value=""
+                            {% if difficult_child_filter == None %}selected{% endif %}>
+                            All Children
+                        </option>
+
+                        {% for child in children %}
+                            <option value="{{ child.id }}"
+                                {% if difficult_child_filter == child.id %}selected{% endif %}>
+                                {{ child.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </form>
+            </div>
+
+            <div class="word-grid">
+                {% for item in difficult_words %}
+                    <div class="word-card">
+                        <strong>{{ item.word }}</strong>
+                        <span>{{ item.occurrences }} recorded difficulties</span>
+                    </div>
+                {% empty %}
+                    <p class="empty-message">
+                        No difficult words recorded yet. Keep practicing!
+                    </p>
+                {% endfor %}
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- ROW 6: FULL-WIDTH WORDS RECEIVING ASSISTANCE -->
+    <section class="dashboard-section assistance-section">
+
+        <div class="section-heading">
+            <div class="section-title-group">
+                <span class="section-icon">⭐</span>
+                <div>
+                    <span class="section-label">READING SUPPORT</span>
+                    <h2>Words Receiving Assistance</h2>
+                </div>
+            </div>
+
+            <form method="GET"
+                  action="{% url 'parent_dashboard' %}"
+                  class="child-filter-form">
+
+                <input type="hidden" name="history_child"
+                       value="{{ history_child_filter|default:'' }}">
+                <input type="hidden" name="accuracy_child"
+                       value="{{ accuracy_child_filter|default:'' }}">
+                <input type="hidden" name="comprehension_child"
+                       value="{{ comprehension_child_filter|default:'' }}">
+                <input type="hidden" name="difficult_child"
+                       value="{{ difficult_child_filter|default:'' }}">
+
+                <label for="assistance-child-filter">View progress:</label>
+
+                <select name="assistance_child"
+                        id="assistance-child-filter"
+                        onchange="this.form.submit()">
+
+                    <option value=""
+                        {% if assistance_child_filter == None %}selected{% endif %}>
+                        All Children
+                    </option>
+
+                    {% for child in children %}
+                        <option value="{{ child.id }}"
+                            {% if assistance_child_filter == child.id %}selected{% endif %}>
+                            {{ child.name }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </form>
+        </div>
+
+        <div class="word-grid">
+            {% for item in assisted_words %}
+                <div class="word-card assisted">
+                    <strong>{{ item.word }}</strong>
+                    <span>{{ item.occurrences }} assistance records</span>
+                </div>
+            {% empty %}
+                <p class="empty-message">
+                    No reading assistance records yet.
+                </p>
+            {% endfor %}
+        </div>
+
+        <div class="insight-card">
+            <h3>Self-Correction Activity</h3>
+
+            <p>
+                Recorded self-corrections:
+                <strong>{{ self_corrected_words }}</strong>
+            </p>
+
+            {% if self_corrected_words == 0 %}
+                <small>No self-correction records have been captured yet.</small>
+            {% endif %}
+        </div>
+
+    </section>
+
+
+    <!-- ROW 7: RECOMMENDED STORIES -->
+    <section class="dashboard-section recommendations-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-label">KEEP LEARNING</span>
+                <h2>Recommended Stories</h2>
+            </div>
+        </div>
+
+        {% for recommendation in recommendations %}
+            <div class="recommendation-group">
+                <h3>For {{ recommendation.child.name }}</h3>
+
+                <div class="recommendation-grid">
+                    {% for story in recommendation.stories %}
+                        <article class="recommendation-card">
+
+                            {% if story.cover_image %}
+                                <img src="{{ story.cover_image.url }}"
+                                     alt="{{ story.title }}">
+                            {% endif %}
+
+                            <div>
+                                <h4>{{ story.title }}</h4>
+                                <p>{{ story.description|truncatewords:18 }}</p>
+                                <span>{{ story.difficulty|title }}</span>
+                            </div>
+
+                        </article>
+                    {% empty %}
+                        <p class="empty-message">
+                            No new recommendations available right now.
+                        </p>
+                    {% endfor %}
+                </div>
+            </div>
+        {% empty %}
+            <p class="empty-message">
+                Add an active child profile to receive recommendations.
+            </p>
+        {% endfor %}
+
+    </section>
+
+</main>
+
+<footer class="dashboard-footer">
+    <p>© 2026 KiddieReady | Growing confident young readers 🌱</p>
+</footer>
+
+{{ accuracy_chart_data|json_script:"accuracy-data" }}
+
+<script src="{% static 'js/progress-charts.js' %}" defer></script>
+
+</body>
+</html>
