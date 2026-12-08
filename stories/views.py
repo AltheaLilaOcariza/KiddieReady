@@ -496,5 +496,6 @@ def story_reader(request, story_id):
             "child": child,
             "preferences": preferences,
             "pages": pages,
+            "has_quiz": story.comprehension_questions.exists(),
         }
     )
