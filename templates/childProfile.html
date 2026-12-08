@@ -63,13 +63,14 @@
                             <h2>{{ child.name }}</h2>
                             <p>{{ child.level }}</p>
 
-                            <!-- Select Child -->
-<button type="button"
-        class="select-button"
-        data-select-url="{% url 'select_child' child.id %}"
-        onclick="openChildPinModal(this)">
-    Select Profile
-</button>
+                           <!-- Select Child -->
+                            <form method="POST" action="{% url 'select_child' child.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="select-button">
+                                    Select Profile
+                                </button>
+                            </form>
+                            
                             <!-- Archive Child -->
                             <form method="POST"
                                   action="{% url 'archive_child' child.id %}"
@@ -90,8 +91,8 @@
 
                 <!-- Add Profile Card: Only shown when below the limit -->
                 {% if active_count < max_children %}
-                    <details class="add-profile-card" {% if add_child_unlocked %}open{% endif %}>
-                        <summary {% if not add_child_unlocked %}onclick="openParentPinModal(event)"{% endif %}>
+                    <details class="add-profile-card">
+                        <summary>
 			    <span class="plus-icon">+</span>
 			    <span class="add-label">Add profile</span>
 			</summary>
@@ -119,28 +120,6 @@
                             </select>
 			    
 
-                            <label for="child-pin">Child PIN</label>
-                            <input type="password"
-                                id="child-pin"
-                                name="child_pin"
-                                placeholder="Create a 4–6 digit PIN"
-                                inputmode="numeric"
-                                pattern="[0-9]{4,6}"
-                                minlength="4"
-                                maxlength="6"
-                                required>
-
-                            <label for="confirm-child-pin">Confirm Child PIN</label>
-                            <input type="password"
-                                id="confirm-child-pin"
-                                name="confirm_child_pin"
-                                placeholder="Re-enter Child PIN"
-                                inputmode="numeric"
-                                pattern="[0-9]{4,6}"
-                                minlength="4"
-                                maxlength="6"
-                                required>
-                                
                             <button type="submit" class="save-button">
                                 Save Profile
                             </button>
@@ -192,73 +171,6 @@
 
         </section>
     </main>
-
-<!-- Parent PIN Modal -->
-<dialog id="parentPinModal" class="pin-modal">
-    <form method="POST" action="{% url 'verify_add_child_pin' %}">
-        {% csrf_token %}
-
-        <h2>Parent Verification</h2>
-        <p>Enter your Parent PIN to add a child profile.</p>
-
-        <input type="password"
-               name="parent_pin"
-               id="parentPinInput"
-               placeholder="Enter Parent PIN"
-               inputmode="numeric"
-               pattern="[0-9]{4,6}"
-               minlength="4"
-               maxlength="6"
-               required>
-
-        <div class="pin-modal-buttons">
-            <button type="button"
-                    class="cancel-button"
-                    onclick="closeParentPinModal()">
-                Cancel
-            </button>
-
-            <button type="submit" class="continue-button">
-                Verify
-            </button>
-        </div>
-    </form>
-</dialog>
-
-<!-- Child PIN Modal -->
-<dialog id="childPinModal" class="pin-modal">
-    <form method="POST" id="childPinForm">
-        {% csrf_token %}
-
-        <h2>Enter Your PIN</h2>
-        <p>Please enter your Child PIN to continue.</p>
-
-        <input type="password"
-               name="child_pin"
-               id="childPinInput"
-               placeholder="Enter your PIN"
-               inputmode="numeric"
-               pattern="[0-9]{4,6}"
-               minlength="4"
-               maxlength="6"
-               required>
-
-        <div class="pin-modal-buttons">
-            <button type="button"
-                    class="cancel-button"
-                    onclick="closeChildPinModal()">
-                Cancel
-            </button>
-
-            <button type="submit" class="continue-button">
-                Continue
-            </button>
-        </div>
-    </form>
-</dialog>
-
-
-<script src="{% static 'js/childProfile.js' %}"></script>
 
 </body>
 </html>
