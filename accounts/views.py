@@ -7,8 +7,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.contrib.auth.hashers import make_password, check_password
 
-from .models import Child, ParentSecurity, ChildPreferences
-
+from .models import Child, ParentSecurity, ChildPreferences, UserSecurity
 
 def register(request):
     if request.method == "POST":
@@ -18,6 +17,11 @@ def register(request):
         confirm_password = request.POST.get("confirm_password", "")
         parent_pin = request.POST.get("parent_pin", "")
         confirm_parent_pin = request.POST.get("confirm_parent_pin", "")
+
+        security_question = request.POST.get("security_question", "")
+        security_answer = request.POST.get("security_answer", "").strip()
+
+        valid_questions = dict(UserSecurity.SECURITY_QUESTION_CHOICES)
 
         if not username or not email or not password or not confirm_password:
             messages.error(request, "Please complete all fields.")
@@ -37,6 +41,12 @@ def register(request):
         elif parent_pin != confirm_parent_pin:
             messages.error(request, "Parent PINs do not match.")
 
+        elif security_question not in valid_questions:
+            messages.error(request, "Please select a valid security question.")
+
+        elif not security_answer:
+            messages.error(request, "Please enter your security answer.")
+
         else:
             try:
                 validate_password(password)
@@ -50,6 +60,14 @@ def register(request):
                 ParentSecurity.objects.create(
                     parent=user,
                     pin=make_password(parent_pin)
+                )
+
+                UserSecurity.objects.create(
+                    user=user,
+                    security_question=security_question,
+                    security_answer=make_password(
+                        security_answer.casefold()
+                    )
                 )
 
                 login(request, user)
@@ -67,7 +85,6 @@ def register(request):
             "email": request.POST.get("email", ""),
         }
     )
-
 
 def parent_login(request):
     if request.method == "POST":
@@ -331,4 +348,48 @@ def child_settings(request):
             "child": child,
             "preferences": preferences,
         }
+    )
+
+
+@login_required
+def security_settings(request):
+    if request.method == "POST":
+        security_question = request.POST.get("security_question", "")
+        security_answer = request.POST.get("security_answer", "").strip()
+
+        valid_questions = dict(UserSecurity.SECURITY_QUESTION_CHOICES)
+
+        if security_question not in valid_questions:
+            messages.error(request, "Please select a valid security question.")
+
+        elif not security_answer:
+            messages.error(request, "Please enter your security answer.")
+
+        else:
+            security, created = UserSecurity.objects.get_or_create(
+                user=request.user,
+                defaults={
+                    "security_question": security_question,
+                    "security_answer": make_password(
+                        security_answer.casefold()
+                    ),
+                }
+            )
+
+            if not created:
+                security.security_question = security_question
+                security.security_answer = make_password(
+                    security_answer.casefold()
+                )
+                security.save()
+
+            messages.success(
+                request,
+                "Your recovery security information has been saved!"
+            )
+            return redirect("security_settings")
+
+    return render(
+        request,
+        "accounts/securitySettings.html"
     )

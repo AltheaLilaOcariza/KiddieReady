@@ -21,8 +21,10 @@ from . import views
 from django.conf import settings
 from django.conf.urls.static import static
 from stories import views as story_views
+from django.shortcuts import redirect
 
 urlpatterns = [
+    path("", lambda request: redirect("parent_login")),
     path('admin/', admin.site.urls),
     path('adminPanel/', views.dashboard, name="adminDashboard"),
     path("adminPanel/logout/", views.admin_logout, name="admin_logout"),

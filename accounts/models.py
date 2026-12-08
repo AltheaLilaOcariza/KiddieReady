@@ -84,3 +84,31 @@ class ChildPreferences(models.Model):
 
     def __str__(self):
         return f"Preferences for {self.child.name}"
+
+class UserSecurity(models.Model):
+
+    SECURITY_QUESTION_CHOICES = [
+        ('first_pet', 'What was the name of your first pet?'),
+        ('birth_city', 'In what city were you born?'),
+        ('favorite_color', 'What is your favorite color?'),
+        ('mother_maiden', "What is your mother's maiden name?"),
+        ('first_school', 'What was the name of your first school?'),
+    ]
+
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='security_recovery'
+    )
+
+    security_question = models.CharField(
+        max_length=30,
+        choices=SECURITY_QUESTION_CHOICES
+    )
+
+    security_answer = models.CharField(max_length=128)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Recovery security for {self.user.username}"

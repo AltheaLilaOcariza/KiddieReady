@@ -8,6 +8,7 @@ urlpatterns = [
     path("login/", views.parent_login, name="parent_login"),
     path("logout/", views.parent_logout, name="parent_logout"),
     path("parent-access/", views.parent_access, name="parent_access"),
+    path("security-settings/", views.security_settings, name="security_settings"),
 
     path("forgot-password/", auth_views.PasswordResetView.as_view(
         template_name="accounts/forgotPassword.html",

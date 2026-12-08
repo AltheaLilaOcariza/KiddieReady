@@ -233,6 +233,24 @@ main > form ~ p a:hover {
     text-decoration: underline;
 }
 
+/* ---------- Forgot Password link ---------- */
+form p {
+    width: 100%;
+    margin: 0;
+    text-align: center;
+}
+
+form p a {
+    color: var(--kr-pink);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+form p a:hover {
+    text-decoration: underline;
+}
+
 /* ---------- Small screens ---------- */
 @media (max-width: 420px) {
     main {
