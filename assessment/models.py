@@ -14,6 +14,13 @@ class ComprehensionQuestion(models.Model):
     question_text = models.TextField()
     question_number = models.PositiveIntegerField()
 
+    # NEW: Optional illustration for the comprehension question.
+    question_image = models.ImageField(
+        upload_to='assessment/questions/',
+        blank=True,
+        null=True
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
