@@ -73,7 +73,7 @@ main::before {
     max-width: 240px;
     aspect-ratio: 222 / 108;   /* match your logo's width : height */
     margin: 0 auto 12px;
-    background: url("../img/kiddie.png") center / contain no-repeat;
+    background: url("../img/kiddie-logo-stacked.png") center / contain no-repeat;
 }
 
 /* ---------- Heading + intro ---------- */

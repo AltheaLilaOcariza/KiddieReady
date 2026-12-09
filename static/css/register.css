@@ -57,7 +57,7 @@ body::before {
     width: 100%;
     max-width: calc(440px + 104px);
     padding: calc(min(440px, 56vw - 104px) * 0.676 + 18px) 48px 18px 56px;
-    background: url("../img/kiddie.png") 50px 0 / min(440px, 56vw - 104px) auto no-repeat;
+    background: url("../img/kiddie-logo-stacked.png") 50px 0 / min(440px, 56vw - 104px) auto no-repeat;
     font-family: "Fredoka", "Nunito", sans-serif;
     font-weight: 600;
     font-size: clamp(26px, 2.6vw, 34px);
@@ -96,7 +96,7 @@ main::before {
     max-width: 70%;
     aspect-ratio: 222 / 108;
     margin: 0 auto 20px;
-    background: url("../img/kiddie.png") center / contain no-repeat;
+    background: url("../img/kiddie-logo-stacked.png") center / contain no-repeat;
 }
 
 h1 {
