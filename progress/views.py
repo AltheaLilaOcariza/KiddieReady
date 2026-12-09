@@ -16,10 +16,6 @@ from stories.models import Story
 @login_required
 def parent_dashboard(request):
 
-    # Require Parent Mode PIN verification.
-    if not request.session.get("parent_mode_unlocked"):
-        return redirect("/accounts/parent-access/?next=parent_dashboard")
-
     # Retrieve only active children belonging to this parent.
     children = Child.objects.filter(
         parent=request.user,
