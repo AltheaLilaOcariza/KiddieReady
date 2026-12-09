@@ -30,6 +30,12 @@ urlpatterns = [
     path("adminPanel/logout/", views.admin_logout, name="admin_logout"),
     path("adminPanel/users/", views.users, name="adminUsers"),
     path("adminPanel/applications/", views.applications, name="adminApps"),
+    
+    path(
+        "adminPanel/comprehension/",
+        include("assessment.admin_urls")
+    ),
+    
     path("accounts/", include("accounts.urls")),
     path("adminPanel/books/", include("stories.urls")),
 
