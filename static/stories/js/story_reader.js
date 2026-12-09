@@ -331,6 +331,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // Remember the latest saved attempt for each story page.
     const latestAttemptIdsByPage = new Map();
 
+    // Keep the highest valid accuracy reached on each page during this session.
+    const bestAccuracyByPage = new Map();
+
     // Remember attempts that are currently being saved.
     const attemptSavePromisesByPage = new Map();
 
@@ -551,45 +554,52 @@ document.addEventListener("DOMContentLoaded", () => {
         durationSeconds
     ) {
 
-        // Do not complete the session more than once.
+        // Save each valid reading attempt separately.
+        // Completing the session is deferred until the child taps Finish story,
+        // so the child can retry the final page and improve the best score.
         if (readingSessionCompleted) {
-            return;
+            return null;
         }
 
-        // Save the reading attempt first.
-        const attemptId = await saveReadingAttempt(
+        return await saveReadingAttempt(
             expectedSentence,
             recognizedSentence,
             accuracy,
             pageIndex,
             durationSeconds
         );
+    }
 
-        // Do not complete the session if saving failed.
-        if (!attemptId) {
-            return;
+    // Complete the session only when the child chooses to finish the story.
+    async function completeReadingSession() {
+
+        if (readingSessionCompleted) {
+            return true;
         }
 
-        // Only the final story page can complete the session.
-        if (pageIndex !== totalPages - 1) {
-            return;
-        }
+        const finalPageIndex = totalPages - 1;
+        const finalPage = storyPages[finalPageIndex];
+        const finalPageId = finalPage?.dataset.pageId;
+        const finalPageKey = String(finalPageId || finalPageIndex);
 
-        const finalPageId = storyPages[pageIndex]?.dataset.pageId;
-
-        if (!finalPageId) {
-            console.error("Cannot complete session: final page ID is missing.");
-            return;
+        // A valid attempt must exist for the final page before completion.
+        if (
+            !finalPageId ||
+            !bestAccuracyByPage.has(finalPageKey) ||
+            !latestAttemptIdsByPage.get(finalPageKey)
+        ) {
+            showRecognitionPopup(
+                "Read this last page first, then you can finish your story. 💛"
+            );
+            return false;
         }
 
         const completeUrl = reader.dataset.completeUrl;
-
         const csrfToken = document.querySelector(
             "#readingSessionForm [name=csrfmiddlewaretoken]"
         )?.value;
 
         try {
-
             const response = await fetch(completeUrl, {
                 method: "POST",
                 headers: {
@@ -625,12 +635,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Hooray! You finished the story! Great reading! 🎉"
             );
 
-        } catch (error) {
+            return true;
 
+        } catch (error) {
             console.error("Reading session completion error:", error);
 
             micStatus.textContent =
                 "Your reading was saved, but we couldn't finish the session. Please try again. 💛";
+
+            showRecognitionPopup(
+                "I couldn't finish saving your story just yet. Please try again. 💛"
+            );
+
+            return false;
         }
     }
 
@@ -804,9 +821,14 @@ document.addEventListener("DOMContentLoaded", () => {
         showPage(currentPage - 1);
     });
 
-    nextButton.addEventListener("click", () => {
+    nextButton.addEventListener("click", async () => {
         if (currentPage === totalPages - 1) {
-            showFinishModal();
+            const completed = await completeReadingSession();
+
+            if (completed) {
+                showFinishModal();
+            }
+
             return;
         }
 
@@ -1314,10 +1336,12 @@ document.addEventListener("DOMContentLoaded", () => {
             const expectedSentence = getExpectedSentence();
             const recognizedSentence = finalTranscript.trim();
 
-            // If nothing was recognized, save the attempt with 0% accuracy.
+            // An empty transcript is a recognition failure, not a 0% reading score.
+            // Let the child retry this same sentence without saving a failed attempt.
             if (!recognizedSentence) {
 
-                micStatus.textContent = "Ready when you are! 🌟";
+                micStatus.textContent =
+                    "Ready when you are! You can try the same sentence again. 🌟";
 
                 showRecognitionPopup(
                     "I couldn't hear that clearly. Let's try again! 😊"
@@ -1326,17 +1350,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (hintButton) {
                     hintButton.hidden = false;
                 }
-
-                micStatus.textContent +=
-                    " You can also tap Help Me Read for assistance.";
-
-                await saveAttemptAndCompleteIfFinal(
-                    expectedSentence,
-                    "",
-                    0,
-                    completedPageIndex,
-                    durationSeconds
-                );
 
                 return;
             }
@@ -1348,19 +1361,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const accuracy = result.accuracy;
 
-            // If only a few words were recognized, save the attempt too.
+            // A very short transcript is likely an incomplete recognition result.
+            // Ask for another try instead of scoring it as a definite reading mistake.
             if (
                 result.recognizedCount <
                 Math.max(1, Math.ceil(result.expectedCount * 0.3))
             ) {
 
-                readingAttempts++;
-
                 micStatus.textContent =
-                    "I may not have heard the whole sentence. 💛";
+                    "I may not have heard the whole sentence. Let's try again. 💛";
 
                 showRecognitionPopup(
-                    "I couldn't hear that clearly. Let's try again! You can also tap Help Me Read. 😊",
+                    "I couldn't hear the whole sentence. Let's try again! 😊",
                     recognizedSentence
                 );
 
@@ -1368,19 +1380,28 @@ document.addEventListener("DOMContentLoaded", () => {
                     hintButton.hidden = false;
                 }
 
-                micStatus.textContent +=
-                    " You can tap the left or right edge of the reader to change pages.";
-
-                await saveAttemptAndCompleteIfFinal(
-                    expectedSentence,
-                    recognizedSentence,
-                    accuracy,
-                    completedPageIndex,
-                    durationSeconds
-                );
-
                 return;
             }
+
+            // Track the best valid score for this page across all retries.
+            const pageIdForBestScore =
+                storyPages[completedPageIndex]?.dataset.pageId;
+            const pageKeyForBestScore =
+                String(pageIdForBestScore || completedPageIndex);
+
+            const previousBestAccuracy =
+                bestAccuracyByPage.get(pageKeyForBestScore) ?? 0;
+
+            const bestAccuracy = Math.max(previousBestAccuracy, accuracy);
+
+            bestAccuracyByPage.set(pageKeyForBestScore, bestAccuracy);
+
+            console.log(
+                `Page ${completedPageIndex + 1} accuracy:`,
+                accuracy,
+                `Best accuracy:`,
+                bestAccuracy
+            );
 
             // Save a normal completed reading attempt.
             if (accuracy >= 80) {
@@ -1392,7 +1413,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     "Ready for the next page? 🌟";
 
                 showRecognitionPopup(
-                    "You did amazing! Great reading! 🌟",
+                    `You did amazing! Your best accuracy for this sentence is ${bestAccuracy}%. 🌟`,
                     recognizedSentence
                 );
 
@@ -1405,7 +1426,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     "Wonderful effort! Ready for the next page? 💛";
 
                 showRecognitionPopup(
-                    "Great job! You read most of the words! 💛",
+                    `Great job! Your best accuracy for this sentence is ${bestAccuracy}%. 💛`,
                     recognizedSentence
                 );
 
@@ -1416,7 +1437,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     "You're getting there! Let's practice together. 😊";
 
                 showRecognitionPopup(
-                    "You're getting there! Let's practice a few words together. 😊",
+                    `You're getting there! Your best accuracy so far is ${bestAccuracy}%. Let's practice a few words together. 😊`,
                     recognizedSentence
                 );
 
@@ -1431,7 +1452,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     "That's okay! I can help you read. 💛";
 
                 showRecognitionPopup(
-                    "That's okay! Let's read it together. 💛",
+                    `That's okay! Your best accuracy so far is ${bestAccuracy}%. Let's read it together. 💛`,
                     recognizedSentence
                 );
 
