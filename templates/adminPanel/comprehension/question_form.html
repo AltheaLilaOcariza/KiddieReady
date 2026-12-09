@@ -1,0 +1,597 @@
+{% extends "adminPanel/base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+{% block heading %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<div class="comprehension-container">
+
+    <div class="page-intro">
+        <h2>{{ page_title }}</h2>
+        <p>Story: <strong>{{ story.title }}</strong></p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" class="question-form">
+        {% csrf_token %}
+
+        <!-- QUESTION TEXT -->
+        <div class="form-group">
+            <label for="question_text">Question</label>
+
+            <textarea
+                id="question_text"
+                name="question_text"
+                rows="3"
+                required
+                placeholder="Enter your comprehension question..."
+            >{% if question %}{{ question.question_text }}{% endif %}</textarea>
+        </div>
+
+        <!-- QUESTION IMAGE -->
+        <div class="form-group image-upload-group">
+
+            <label for="question_image">Question Image (Optional)</label>
+
+            <p class="form-help">
+                Upload an image to help children understand the question.
+            </p>
+
+            {% if question and question.question_image %}
+                <div class="existing-image-preview">
+                    <p><strong>Current Question Image:</strong></p>
+
+                    <img
+                        src="{{ question.question_image.url }}"
+                        alt="Current question image"
+                        class="uploaded-preview"
+                    >
+
+                    <label class="remove-image-option">
+                        <input
+                            type="checkbox"
+                            name="remove_question_image"
+                            value="yes"
+                        >
+                        Remove current question image
+                    </label>
+                </div>
+            {% endif %}
+
+            <input
+                type="file"
+                id="question_image"
+                name="question_image"
+                accept="image/*"
+                class="image-file-input"
+                data-preview="question-image-preview"
+            >
+
+            <div class="new-image-preview" id="question-image-preview-container" style="display: none;">
+                <p><strong>New Image Preview:</strong></p>
+
+                <img
+                    id="question-image-preview"
+                    class="uploaded-preview"
+                    alt="New question image preview"
+                >
+            </div>
+
+        </div>
+
+        <!-- ANSWER CHOICES -->
+        <div class="form-group">
+
+            <label>Answer Choices</label>
+
+            <p class="form-help">
+                Enter at least two choices and select the correct answer.
+                You may also upload an image for each choice.
+            </p>
+
+            {% if question %}
+
+                {% for choice in choices %}
+
+                    <div class="choice-form-row">
+
+                        <input
+                            type="hidden"
+                            name="choice_id"
+                            value="{{ choice.id }}"
+                        >
+
+                        <div class="choice-input-content">
+
+                            <input
+                                type="text"
+                                name="choice_text"
+                                value="{{ choice.choice_text }}"
+                                maxlength="255"
+                                placeholder="Enter answer choice"
+                            >
+
+                            <!-- EXISTING CHOICE IMAGE -->
+                            {% if choice.choice_image %}
+                                <div class="existing-image-preview">
+
+                                    <p><strong>Current Choice Image:</strong></p>
+
+                                    <img
+                                        src="{{ choice.choice_image.url }}"
+                                        alt="Current answer choice image"
+                                        class="uploaded-preview"
+                                    >
+
+                                    <label class="remove-image-option">
+                                        <input
+                                            type="checkbox"
+                                            name="remove_choice_image"
+                                            value="{{ forloop.counter0 }}"
+                                        >
+                                        Remove current image
+                                    </label>
+
+                                </div>
+                            {% endif %}
+
+                            <!-- NEW CHOICE IMAGE -->
+                            <label class="image-upload-label">
+                                Choice Image (Optional)
+                            </label>
+
+                            <input
+                                type="file"
+                                name="choice_image_{{ forloop.counter0 }}"
+                                accept="image/*"
+                                class="image-file-input"
+                                data-preview="choice-preview-{{ forloop.counter0 }}"
+                            >
+
+                            <div
+                                class="new-image-preview"
+                                id="choice-preview-{{ forloop.counter0 }}-container"
+                                style="display: none;"
+                            >
+                                <p><strong>New Image Preview:</strong></p>
+
+                                <img
+                                    id="choice-preview-{{ forloop.counter0 }}"
+                                    class="uploaded-preview"
+                                    alt="New answer choice image preview"
+                                >
+                            </div>
+
+                        </div>
+
+                        <label class="correct-selector">
+                            <input
+                                type="radio"
+                                name="correct_choice"
+                                value="{{ forloop.counter0 }}"
+                                {% if choice.is_correct %}checked{% endif %}
+                                required
+                            >
+                            Correct
+                        </label>
+
+                    </div>
+
+                {% endfor %}
+
+                <!-- ADDITIONAL CHOICE 1 -->
+                <div class="choice-form-row">
+
+                    <input type="hidden" name="choice_id" value="">
+
+                    <div class="choice-input-content">
+
+                        <input
+                            type="text"
+                            name="choice_text"
+                            maxlength="255"
+                            placeholder="Add another choice (optional)"
+                        >
+
+                        <label class="image-upload-label">
+                            Choice Image (Optional)
+                        </label>
+
+                        <input
+                            type="file"
+                            name="choice_image_{{ choices|length }}"
+                            accept="image/*"
+                            class="image-file-input"
+                            data-preview="choice-preview-{{ choices|length }}"
+                        >
+
+                        <div
+                            class="new-image-preview"
+                            id="choice-preview-{{ choices|length }}-container"
+                            style="display: none;"
+                        >
+                            <p><strong>New Image Preview:</strong></p>
+
+                            <img
+                                id="choice-preview-{{ choices|length }}"
+                                class="uploaded-preview"
+                                alt="New answer choice image preview"
+                            >
+                        </div>
+
+                    </div>
+
+                    <label class="correct-selector">
+                        <input
+                            type="radio"
+                            name="correct_choice"
+                            value="{{ choices|length }}"
+                            required
+                        >
+                        Correct
+                    </label>
+
+                </div>
+
+                <!-- ADDITIONAL CHOICE 2 -->
+                <div class="choice-form-row">
+
+                    <input type="hidden" name="choice_id" value="">
+
+                    <div class="choice-input-content">
+
+                        <input
+                            type="text"
+                            name="choice_text"
+                            maxlength="255"
+                            placeholder="Add another choice (optional)"
+                        >
+
+                        <label class="image-upload-label">
+                            Choice Image (Optional)
+                        </label>
+
+                        <input
+                            type="file"
+                            name="choice_image_{{ choices|length|add:1 }}"
+                            accept="image/*"
+                            class="image-file-input"
+                            data-preview="choice-preview-{{ choices|length|add:1 }}"
+                        >
+
+                        <div
+                            class="new-image-preview"
+                            id="choice-preview-{{ choices|length|add:1 }}-container"
+                            style="display: none;"
+                        >
+                            <p><strong>New Image Preview:</strong></p>
+
+                            <img
+                                id="choice-preview-{{ choices|length|add:1 }}"
+                                class="uploaded-preview"
+                                alt="New answer choice image preview"
+                            >
+                        </div>
+
+                    </div>
+
+                    <label class="correct-selector">
+                        <input
+                            type="radio"
+                            name="correct_choice"
+                            value="{{ choices|length|add:1 }}"
+                            required
+                        >
+                        Correct
+                    </label>
+
+                </div>
+
+            {% else %}
+
+                <!-- CHOICE 1 -->
+                <div class="choice-form-row">
+
+                    <input type="hidden" name="choice_id" value="">
+
+                    <div class="choice-input-content">
+
+                        <input
+                            type="text"
+                            name="choice_text"
+                            maxlength="255"
+                            placeholder="Choice 1"
+                            required
+                        >
+
+                        <label class="image-upload-label">
+                            Choice Image (Optional)
+                        </label>
+
+                        <input
+                            type="file"
+                            name="choice_image_0"
+                            accept="image/*"
+                            class="image-file-input"
+                            data-preview="choice-preview-0"
+                        >
+
+                        <div
+                            class="new-image-preview"
+                            id="choice-preview-0-container"
+                            style="display: none;"
+                        >
+                            <p><strong>Image Preview:</strong></p>
+
+                            <img
+                                id="choice-preview-0"
+                                class="uploaded-preview"
+                                alt="Choice 1 image preview"
+                            >
+                        </div>
+
+                    </div>
+
+                    <label class="correct-selector">
+                        <input
+                            type="radio"
+                            name="correct_choice"
+                            value="0"
+                            required
+                        >
+                        Correct
+                    </label>
+
+                </div>
+
+                <!-- CHOICE 2 -->
+                <div class="choice-form-row">
+
+                    <input type="hidden" name="choice_id" value="">
+
+                    <div class="choice-input-content">
+
+                        <input
+                            type="text"
+                            name="choice_text"
+                            maxlength="255"
+                            placeholder="Choice 2"
+                            required
+                        >
+
+                        <label class="image-upload-label">
+                            Choice Image (Optional)
+                        </label>
+
+                        <input
+                            type="file"
+                            name="choice_image_1"
+                            accept="image/*"
+                            class="image-file-input"
+                            data-preview="choice-preview-1"
+                        >
+
+                        <div
+                            class="new-image-preview"
+                            id="choice-preview-1-container"
+                            style="display: none;"
+                        >
+                            <p><strong>Image Preview:</strong></p>
+
+                            <img
+                                id="choice-preview-1"
+                                class="uploaded-preview"
+                                alt="Choice 2 image preview"
+                            >
+                        </div>
+
+                    </div>
+
+                    <label class="correct-selector">
+                        <input
+                            type="radio"
+                            name="correct_choice"
+                            value="1"
+                            required
+                        >
+                        Correct
+                    </label>
+
+                </div>
+
+                <!-- CHOICE 3 -->
+                <div class="choice-form-row">
+
+                    <input type="hidden" name="choice_id" value="">
+
+                    <div class="choice-input-content">
+
+                        <input
+                            type="text"
+                            name="choice_text"
+                            maxlength="255"
+                            placeholder="Choice 3 (optional)"
+                        >
+
+                        <label class="image-upload-label">
+                            Choice Image (Optional)
+                        </label>
+
+                        <input
+                            type="file"
+                            name="choice_image_2"
+                            accept="image/*"
+                            class="image-file-input"
+                            data-preview="choice-preview-2"
+                        >
+
+                        <div
+                            class="new-image-preview"
+                            id="choice-preview-2-container"
+                            style="display: none;"
+                        >
+                            <p><strong>Image Preview:</strong></p>
+
+                            <img
+                                id="choice-preview-2"
+                                class="uploaded-preview"
+                                alt="Choice 3 image preview"
+                            >
+                        </div>
+
+                    </div>
+
+                    <label class="correct-selector">
+                        <input
+                            type="radio"
+                            name="correct_choice"
+                            value="2"
+                            required
+                        >
+                        Correct
+                    </label>
+
+                </div>
+
+                <!-- CHOICE 4 -->
+                <div class="choice-form-row">
+
+                    <input type="hidden" name="choice_id" value="">
+
+                    <div class="choice-input-content">
+
+                        <input
+                            type="text"
+                            name="choice_text"
+                            maxlength="255"
+                            placeholder="Choice 4 (optional)"
+                        >
+
+                        <label class="image-upload-label">
+                            Choice Image (Optional)
+                        </label>
+
+                        <input
+                            type="file"
+                            name="choice_image_3"
+                            accept="image/*"
+                            class="image-file-input"
+                            data-preview="choice-preview-3"
+                        >
+
+                        <div
+                            class="new-image-preview"
+                            id="choice-preview-3-container"
+                            style="display: none;"
+                        >
+                            <p><strong>Image Preview:</strong></p>
+
+                            <img
+                                id="choice-preview-3"
+                                class="uploaded-preview"
+                                alt="Choice 4 image preview"
+                            >
+                        </div>
+
+                    </div>
+
+                    <label class="correct-selector">
+                        <input
+                            type="radio"
+                            name="correct_choice"
+                            value="3"
+                            required
+                        >
+                        Correct
+                    </label>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- FORM ACTIONS -->
+        <div class="form-actions">
+
+            <a
+                href="{% url 'admin_comprehension_story' story.id %}"
+                class="back-btn"
+            >
+                Cancel
+            </a>
+
+            <button type="submit" class="save-btn">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Save Question
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- IMAGE PREVIEW SCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const imageInputs = document.querySelectorAll(".image-file-input");
+
+    imageInputs.forEach(function (input) {
+
+        input.addEventListener("change", function () {
+
+            const previewId = input.dataset.preview;
+
+            const preview = document.getElementById(previewId);
+
+            const previewContainer = document.getElementById(
+                previewId + "-container"
+            );
+
+            if (!preview || !previewContainer) {
+                return;
+            }
+
+            const file = input.files[0];
+
+            if (!file) {
+                preview.src = "";
+                previewContainer.style.display = "none";
+                return;
+            }
+
+            if (!file.type.startsWith("image/")) {
+                alert("Please select a valid image file.");
+                input.value = "";
+                preview.src = "";
+                previewContainer.style.display = "none";
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                preview.src = event.target.result;
+                previewContainer.style.display = "block";
+            };
+
+            reader.readAsDataURL(file);
+
+        });
+
+    });
+
+});
+</script>
+
+{% endblock %}

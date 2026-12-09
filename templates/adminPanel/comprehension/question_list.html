@@ -1,0 +1,163 @@
+{% extends "adminPanel/base.html" %}
+
+{% block title %}Manage Questions{% endblock %}
+{% block heading %}Comprehension Questions{% endblock %}
+
+{% block content %}
+
+<div class="comprehension-container">
+
+    <div class="page-intro">
+        <h2>{{ story.title }}</h2>
+        <p>Manage the comprehension questions for this story.</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="question-actions">
+        <a href="{% url 'admin_comprehension_list' %}" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Stories
+        </a>
+
+        <a href="{% url 'admin_comprehension_add' story.id %}" class="add-btn">
+            <i class="fa-solid fa-plus"></i>
+            Add Question
+        </a>
+    </div>
+
+    <div class="question-list">
+
+        {% for question in questions %}
+
+            <div class="question-card">
+
+                <div class="question-header">
+                    <h3>
+                        Question {{ question.question_number }}
+                    </h3>
+                </div>
+
+                <!-- QUESTION TEXT -->
+                <p class="question-text">
+                    {{ question.question_text }}
+                </p>
+
+                <!-- QUESTION IMAGE -->
+                {% if question.question_image %}
+                    <div class="admin-question-image">
+
+                        <p><strong>Question Image:</strong></p>
+
+                        <img
+                            src="{{ question.question_image.url }}"
+                            alt="Question {{ question.question_number }} image"
+                            loading="lazy"
+                        >
+
+                    </div>
+                {% endif %}
+
+                <!-- ANSWER CHOICES -->
+                <div class="choice-list">
+
+                    {% for choice in question.choices.all %}
+
+                        <div class="choice-item">
+
+                            <div class="admin-choice-content">
+
+                                <span>{{ choice.choice_text }}</span>
+
+                                <!-- ANSWER CHOICE IMAGE -->
+                                {% if choice.choice_image %}
+                                    <img
+                                        src="{{ choice.choice_image.url }}"
+                                        alt="{{ choice.choice_text }}"
+                                        class="admin-choice-image"
+                                        loading="lazy"
+                                    >
+                                {% endif %}
+
+                            </div>
+
+                            {% if choice.is_correct %}
+                                <span class="correct-label">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    Correct Answer
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                    {% empty %}
+
+                        <p>No answer choices added yet.</p>
+
+                    {% endfor %}
+
+                </div>
+
+                {% if question.student_answers.exists %}
+                    <p class="form-help">
+                        <i class="fa-solid fa-lock"></i>
+                        This question has existing student answers.
+                        Editing and deletion are disabled to preserve
+                        historical assessment records.
+                    </p>
+                {% endif %}
+
+                <div class="question-buttons">
+
+                    {% if not question.student_answers.exists %}
+
+                        <a
+                            href="{% url 'admin_comprehension_edit' question.id %}"
+                            class="edit-btn"
+                        >
+                            <i class="fa-solid fa-pen"></i>
+                            Edit
+                        </a>
+
+                        <a
+                            href="{% url 'admin_comprehension_delete' question.id %}"
+                            class="delete-btn"
+                        >
+                            <i class="fa-solid fa-trash"></i>
+                            Delete
+                        </a>
+
+                    {% else %}
+
+                        <span class="form-help">
+                            <i class="fa-solid fa-lock"></i>
+                            Protected
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-state">
+                <i class="fa-solid fa-circle-question"></i>
+                <h3>No Questions Yet</h3>
+                <p>Add comprehension questions for this story.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

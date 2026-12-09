@@ -210,6 +210,24 @@ body {
     background: #ffffff;
 }
 
+/* NEW: COMPREHENSION QUESTION IMAGE */
+
+.question-image-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+.question-image {
+    display: block;
+    max-width: 100%;
+    width: auto;
+    max-height: 350px;
+    object-fit: contain;
+    border-radius: 16px;
+}
+
 /* VALIDATION MESSAGE */
 
 .validation-message {
@@ -340,5 +358,16 @@ body {
         min-height: 48px;
         padding: 10px;
         font-size: 14px;
+    }
+
+    /* NEW: QUESTION IMAGE ON MOBILE */
+
+    .question-image-container {
+        margin: 15px 0;
+    }
+
+    .question-image {
+        max-height: 250px;
+        width: 100%;
     }
 }
