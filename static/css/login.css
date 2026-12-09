@@ -154,25 +154,46 @@ input:focus {
     box-shadow: 0 0 0 3px rgba(255, 111, 181, 0.25);
 }
 
-/* Icons (inline SVG, pink) */
-#username {
+/* Icons are displayed by the containers */
+.input-icon {
+    position: relative;
+    width: 100%;
+}
+
+.input-icon::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.username-icon::before {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff6fb5'%3E%3Ccircle cx='12' cy='8' r='4.2'/%3E%3Cpath d='M4 21c0-4.5 3.6-7 8-7s8 2.5 8 7z'/%3E%3C/svg%3E");
 }
 
-#email {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6fb5' stroke-width='1.8' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='1.5'/%3E%3Cpath d='M3 6l9 7 9-7'/%3E%3C/svg%3E");
-}
-
-#password,
-#confirm_password {
+.password-icon::before {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6fb5' stroke-width='1.8'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2' fill='%23ff6fb5'/%3E%3Cpath d='M8 10.5V8a4 4 0 018 0v2.5'/%3E%3C/svg%3E");
 }
 
-/* Browser autofill keeps the pink text instead of turning dark */
-input:-webkit-autofill {
-    -webkit-text-fill-color: var(--kr-pink);
-    -webkit-box-shadow: 0 0 0 40px var(--kr-card) inset;
+/* Browser autofill styling */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-text-fill-color: var(--kr-pink) !important;
+    -webkit-box-shadow: 0 0 0 40px var(--kr-card) inset !important;
+    transition: background-color 9999s ease-in-out 0s;
 }
+
+
 
 /* Invalid state only after the user has typed something */
 input:not(:placeholder-shown):invalid {

@@ -25,12 +25,16 @@
             {% csrf_token %}
 
             <label for="username">Username</label>
-            <input type="text" id="username" name="username"
-                   placeholder="Enter your username" required>
+            <div class="input-icon username-icon">
+                <input type="text" id="username" name="username"
+                    placeholder="Enter your username" required>
+            </div>
 
             <label for="password">Password</label>
-            <input type="password" id="password" name="password"
-                   placeholder="Enter your password" required>
+            <div class="input-icon password-icon">
+                <input type="password" id="password" name="password"
+                    placeholder="Enter your password" required>
+            </div>
 
             <p>
                 <a href="{% url 'password_reset' %}">Forgot Password?</a>
