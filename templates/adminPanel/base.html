@@ -35,6 +35,16 @@
                     <li><a href="{% url 'adminDashboard' %}"><i class="fa-solid fa-house"></i> Home</a> </li>
                     <li><a href="{% url 'adminUsers' %}"><i class="fa-solid fa-user"></i> Users </a></li>
                     <li><a href="{% url 'adminApps' %}"><i class="fa-solid fa-table-cells-large"></i> Applications </a></li>
+
+                    <!-- NEW: Comprehension Question Management -->
+                    <li>
+                        <a href="{% url 'admin_comprehension_list' %}">
+                            <i class="fa-solid fa-circle-question"></i>
+                            Comprehension
+                        </a>
+                    </li>
+                    <!-- END: Comprehension Question Management -->
+
                     <li><a href="{% url 'security_settings' %}"><i class="fa-solid fa-gear"></i> Settings </a></li>
                 </ul>
             </div>

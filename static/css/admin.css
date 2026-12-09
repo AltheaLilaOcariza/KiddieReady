@@ -285,3 +285,540 @@ body {
         transition: none !important;
     }
 }
+
+
+/* ==========================================================
+   KIDDIEREADY - COMPREHENSION QUESTION MANAGEMENT
+   New styles only. Existing admin styles remain unchanged.
+   ========================================================== */
+
+/* ---------- Main Container ---------- */
+.comprehension-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    color: var(--blue-dark);
+}
+
+.page-intro {
+    width: 100%;
+    margin-bottom: 28px;
+}
+
+.page-intro h2 {
+    font-size: 1.8rem;
+    font-weight: 900;
+    margin-bottom: 8px;
+}
+
+.page-intro p {
+    color: #5d718a;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+/* ---------- Story Cards ---------- */
+.story-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 22px;
+    width: 100%;
+}
+
+.story-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 22px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid #e2efff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.story-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.story-card h3 {
+    font-size: 1.2rem;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+
+.story-card p {
+    color: #667b94;
+    font-size: 0.95rem;
+}
+
+/* ---------- Buttons ---------- */
+.manage-btn,
+.add-btn,
+.back-btn,
+.edit-btn,
+.delete-btn,
+.save-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 999px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 900;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease,
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.manage-btn,
+.add-btn,
+.save-btn {
+    background: var(--blue-button);
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(11, 77, 176, 0.12);
+}
+
+.manage-btn:hover,
+.add-btn:hover,
+.save-btn:hover {
+    background: var(--blue-dark);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.back-btn {
+    background: var(--blue-soft);
+    color: var(--blue-dark);
+}
+
+.back-btn:hover {
+    background: var(--blue-soft-hover);
+    transform: translateY(-2px);
+}
+
+.edit-btn {
+    background: #e3f0ff;
+    color: #1457a5;
+}
+
+.edit-btn:hover {
+    background: #c9e2ff;
+    transform: translateY(-2px);
+}
+
+.delete-btn {
+    background: #ffe8e8;
+    color: #c62828;
+}
+
+.delete-btn:hover {
+    background: #ffd1d1;
+    transform: translateY(-2px);
+}
+
+.manage-btn:focus-visible,
+.add-btn:focus-visible,
+.back-btn:focus-visible,
+.edit-btn:focus-visible,
+.delete-btn:focus-visible,
+.save-btn:focus-visible {
+    outline: 3px solid rgba(11, 77, 176, 0.35);
+    outline-offset: 3px;
+}
+
+/* ---------- Alerts ---------- */
+.comprehension-container .alert {
+    width: 100%;
+    padding: 13px 18px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+    font-weight: 800;
+}
+
+.comprehension-container .alert.success {
+    background: #e2f7e9;
+    color: #18733a;
+}
+
+.comprehension-container .alert.error {
+    background: #ffe6e6;
+    color: #b42323;
+}
+
+.comprehension-container .alert.warning {
+    background: #fff3d6;
+    color: #946200;
+}
+
+/* ---------- Question Actions ---------- */
+.question-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.question-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    width: 100%;
+}
+
+.question-card {
+    width: 100%;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid #e2efff;
+}
+
+.question-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.question-header h3 {
+    font-size: 1.1rem;
+    font-weight: 900;
+}
+
+.question-text {
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.6;
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Answer Choices ---------- */
+.choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.choice-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #f3f8ff;
+    border-radius: 12px;
+    font-size: 0.95rem;
+}
+
+.correct-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #198754;
+    font-size: 0.85rem;
+    font-weight: 900;
+}
+
+.question-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+/* ---------- Forms ---------- */
+.question-form {
+    width: 100%;
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 20px;
+    box-shadow: var(--shadow-sm);
+}
+
+.form-group {
+    width: 100%;
+    margin-bottom: 25px;
+}
+
+.form-group > label {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 900;
+    margin-bottom: 10px;
+}
+
+.form-help {
+    display: block;
+    color: #657b94;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+.question-form textarea,
+.question-form input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    padding: 13px 15px;
+    border: 1px solid #cbdced;
+    border-radius: 12px;
+    background: #fafdff;
+    color: #233d5c;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.question-form textarea {
+    resize: vertical;
+}
+
+.question-form textarea:focus,
+.question-form input[type="text"]:focus {
+    border-color: var(--blue-button);
+    box-shadow: 0 0 0 3px rgba(92, 165, 255, 0.15);
+}
+
+/* ---------- Choice Form Rows ---------- */
+.choice-form-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 14px;
+}
+
+.correct-selector {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 7px;
+    margin: 0 !important;
+    white-space: nowrap;
+    color: var(--blue-dark);
+    font-size: 0.9rem !important;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.correct-selector input[type="radio"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--blue-dark);
+    cursor: pointer;
+}
+
+/* ---------- Form Actions ---------- */
+.form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+/* ---------- Empty States ---------- */
+.empty-state {
+    width: 100%;
+    padding: 45px 25px;
+    background: #ffffff;
+    border: 2px dashed #c5dcf5;
+    border-radius: 20px;
+    text-align: center;
+    grid-column: 1 / -1;
+}
+
+.empty-state > i {
+    font-size: 2.8rem;
+    color: var(--blue-button);
+    margin-bottom: 15px;
+}
+
+.empty-state h3 {
+    font-size: 1.25rem;
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: #657b94;
+    line-height: 1.6;
+}
+
+/* ---------- Delete Confirmation ---------- */
+.delete-confirmation {
+    width: 100%;
+    max-width: 650px;
+    margin: 20px auto;
+    padding: 35px;
+    background: #ffffff;
+    border-radius: 22px;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+}
+
+.warning-icon {
+    color: #e5a000;
+    font-size: 3rem;
+    margin-bottom: 18px;
+}
+
+.delete-confirmation h2 {
+    font-size: 1.6rem;
+    margin-bottom: 15px;
+}
+
+.delete-confirmation > p {
+    color: #657b94;
+    line-height: 1.7;
+}
+
+.question-preview {
+    margin: 22px 0;
+    padding: 20px;
+    background: #f3f8ff;
+    border-radius: 14px;
+    text-align: left;
+}
+
+.question-preview p {
+    margin-top: 10px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.question-preview ul {
+    margin: 12px 0 0 22px;
+}
+
+.question-preview li {
+    margin-bottom: 10px;
+    line-height: 1.6;
+}
+
+.warning-text {
+    color: #bd3535 !important;
+    font-weight: 800;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+}
+
+/* ---------- Mobile Responsiveness ---------- */
+@media (max-width: 760px) {
+
+    .comprehension-container {
+        width: 100%;
+    }
+
+    .page-intro h2 {
+        font-size: 1.4rem;
+    }
+
+    .story-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .question-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .question-actions a {
+        width: 100%;
+    }
+
+    .question-card,
+    .question-form {
+        padding: 18px;
+    }
+
+    .choice-form-row {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .correct-selector {
+        padding: 5px 0;
+    }
+
+    .question-buttons {
+        flex-direction: column;
+    }
+
+    .question-buttons a {
+        width: 100%;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .form-actions a,
+    .form-actions button {
+        width: 100%;
+    }
+
+    .delete-confirmation {
+        padding: 22px;
+    }
+
+    .choice-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+/* =========================================
+   COMPREHENSION QUESTION IMAGE PREVIEWS
+========================================= */
+
+.admin-question-image {
+    margin: 18px 0;
+}
+
+.admin-question-image p {
+    margin-bottom: 10px;
+}
+
+.admin-question-image img {
+    display: block;
+    max-width: 100%;
+    width: auto;
+    max-height: 220px;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+.admin-choice-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.admin-choice-image {
+    display: block;
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    padding: 5px;
+    background: #ffffff;
+    border-radius: 10px;
+}

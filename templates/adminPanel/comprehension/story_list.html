@@ -1,0 +1,71 @@
+{% extends "adminPanel/base.html" %}
+
+{% block title %}Comprehension Management{% endblock %}
+{% block heading %}Comprehension Management{% endblock %}
+
+{% block content %}
+
+<div class="comprehension-container">
+
+    <div class="page-intro">
+        <h2>Manage Comprehension Questions</h2>
+        <p>
+            Select a story to add, edit, or manage its comprehension questions.
+        </p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="story-grid">
+
+        {% for story in stories %}
+
+            <div class="story-card">
+
+                <h3>{{ story.title }}</h3>
+
+                <p>
+                    {{ story.question_count }} comprehension question{{ story.question_count|pluralize }}
+                </p>
+
+                <a
+                    href="{% url 'admin_comprehension_story' story.id %}"
+                    class="manage-btn"
+                >
+                    Manage Questions
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-state">
+                <i class="fa-solid fa-book-open"></i>
+                <h3>No Stories Available</h3>
+                <p>
+                    There are currently no stories to manage.
+                    Please add a story through the Books section first.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="form-actions">
+        <a href="{% url 'adminDashboard' %}" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}
